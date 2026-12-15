@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Коваль">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGRlZnM+PHN0eWxlPi5jbHtmaWxsOiMwQTg0RkY7fTwvc3R5bGU+PC9kZWZzPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjExIiBjbGFzcz0iY2wiLz48cGF0aCBkPSJNMTIgNnYxMk03IDlsMTAgNk03IDE1bDEwLTYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=">
+<meta name="theme-color" content="#080d18">
+<title>Коваль — БПЛА</title>
+<style>
+:root{
+  --bg:#000000;
+  --card:rgba(28,28,30,.72);
+  --card-solid:#1C1C1E;
+  --fill:rgba(120,120,128,.24);
+  --text:#FFFFFF;
+  --sec:#8E8E93;
+  --sec2:#C7C7CC;
+  --accent:#0A84FF;
+  --ok:#30D158;
+  --bad:#FF453A;
+  --warn:#FF9F0A;
+  --sep:rgba(255,255,255,.08);
+  --sat:env(safe-area-inset-top, 0px);
+  --sab:env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{min-height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  font-size:16px;line-height:1.5;
+  padding:calc(var(--sat) + 12px) 0 calc(118px + var(--sab));}
+#app{max-width:640px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.anim{animation:screenIn .32s cubic-bezier(.2,.7,.3,1)}
+
+.big-title{font-size:32px;font-weight:800;letter-spacing:.2px;margin:8px 0 4px}
+.sub{color:var(--sec);font-size:15px;margin-bottom:18px}
+.section-title{font-size:13px;color:var(--sec);font-weight:600;margin:22px 0 10px}
+
+.card{background:var(--card);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--sep);border-radius:20px;margin-bottom:12px;overflow:hidden}
+.card.tappable{cursor:pointer;transition:transform .18s cubic-bezier(.2,.7,.3,1),border-color .2s}
+.card.tappable:active{transform:scale(.97)}
+.card.tappable:hover{border-color:rgba(255,255,255,.2)}
+.pad{padding:16px}
+
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.row-ico{width:38px;height:38px;border-radius:10px;background:var(--fill);
+  display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0}
+.row-main{flex:1;min-width:0}
+.row-title{font-size:16px;font-weight:600;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row-sub{font-size:13px;color:var(--sec);margin-top:2px}
+.chev{color:rgba(255,255,255,.3);flex-shrink:0;transition:transform .25s}
+
+.badge{padding:2.5px 9px;border-radius:999px;font-size:12px;font-weight:700;flex-shrink:0}
+.badge.ok{background:rgba(48,209,88,.16);color:var(--ok)}
+.badge.done{background:rgba(10,132,255,.18);color:#64AFFF}
+
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:var(--accent);
+  color:#fff;font-size:16.5px;font-weight:700;cursor:pointer;font-family:inherit;
+  transition:transform .18s cubic-bezier(.2,.7,.3,1),opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card-solid);color:#fff;border:1px solid var(--sep)}
+.btn:disabled{opacity:.35;cursor:default}
+
+.big-btn{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;border:0;
+  cursor:pointer;border-radius:12px;padding:20px;color:#fff;text-align:left;font-family:inherit;
+  transition:transform .18s cubic-bezier(.2,.7,.3,1)}
+.big-btn:active{transform:scale(.97)}
+.big-btn .bt{font-size:20px;font-weight:700;letter-spacing:.2px}
+.big-btn .bs{font-size:14px;opacity:.8;line-height:1.45}
+.big-btn.blue{background:var(--accent)}
+.big-btn.gray{background:var(--card-solid);border:1px solid var(--sep)}
+
+.backlink{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--accent);
+  font-size:15.5px;cursor:pointer;padding:4px 0;margin-bottom:6px;font-family:inherit}
+.backlink:active{opacity:.6}
+
+.content{padding:20px 18px}
+.content h2{font-size:21px;font-weight:700;margin:0 0 12px}
+.content p,.content ul,.content ol{font-size:15.5px;color:var(--sec2);line-height:1.65;margin-bottom:11px}
+.content li{margin-bottom:7px;padding-left:4px}
+.content b{color:#fff;font-weight:650}
+.content ul{padding-left:22px}
+
+.statline{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--sec);margin-bottom:8px}
+.statline b{color:#fff}
+.hr{height:1px;background:var(--sep);margin:16px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(10,132,255,.14);color:#64AFFF;
+  border-radius:999px;padding:5px 13px;font-size:13.5px;font-weight:600}
+
+.progressbar{height:5px;background:var(--fill);border-radius:4px;overflow:hidden;margin:8px 0 18px}
+.progressbar i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .3s ease}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--sec)}
+.qmeta b{color:#fff;font-weight:650}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;color:#64AFFF}
+.timer.low{color:var(--bad)}
+.qtext{font-size:18px;font-weight:650;line-height:1.45;margin-bottom:16px;white-space:pre-line}
+
+.opt{display:block;width:100%;text-align:left;background:var(--card);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);border:1.5px solid var(--sep);
+  color:var(--text);border-radius:12px;padding:15px 14px;margin-bottom:10px;font-size:15.5px;cursor:pointer;
+  font-family:inherit;line-height:1.45;
+  transition:background .35s ease,border-color .35s ease,transform .18s cubic-bezier(.2,.7,.3,1)}
+.opt:not(:disabled):active{transform:scale(.97)}
+.opt .ltr{display:inline-flex;width:27px;height:27px;align-items:center;justify-content:center;border-radius:9px;
+  border:1.5px solid rgba(255,255,255,.18);color:var(--sec);font-size:13px;font-weight:700;margin-right:10px;
+  transition:border-color .35s,color .35s,background .35s}
+.opt.sel{border-color:var(--accent)}
+.opt.sel .ltr{border-color:var(--accent);color:#64AFFF}
+.opt.correct{border-color:var(--ok);background:rgba(48,209,88,.14)}
+.opt.correct .ltr{border-color:var(--ok);color:var(--ok);background:rgba(48,209,88,.16)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,69,58,.14)}
+.opt.wrong .ltr{border-color:var(--bad);color:var(--bad);background:rgba(255,69,58,.16)}
+.opt:disabled{cursor:default;opacity:.95}
+
+.explain{background:var(--card);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--sep);border-left:3px solid var(--ok);border-radius:14px;padding:14px 15px;
+  font-size:14.5px;color:var(--sec2);line-height:1.55;margin:4px 0 16px}
+.explain.bad{border-left-color:var(--bad)}
+.explain .tag{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;display:block;margin-bottom:7px}
+.explain.good .tag{color:var(--ok)}
+.explain.bad .tag{color:var(--bad)}
+
+.navrow{display:flex;gap:10px;margin-top:14px}
+.navrow .btn{margin-top:0}
+
+.bigres{text-align:center;padding:28px 0 10px}
+.bigres .num{font-size:58px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.bigres .num.good{color:var(--ok)}
+.bigres .num.mid{color:var(--warn)}
+.bigres .num.bad{color:var(--bad)}
+.bigres .cap{font-size:18px;font-weight:700;margin-top:12px}
+.bigres .det{font-size:14.5px;color:var(--sec);margin-top:6px}
+.hint{font-size:13.5px;color:var(--sec);margin:16px 2px 6px}
+
+.search{display:flex;align-items:center;gap:9px;background:var(--fill);border-radius:12px;
+  padding:10px 12px;margin-bottom:14px;transition:box-shadow .2s}
+.search:focus-within{box-shadow:0 0 0 3px rgba(10,132,255,.35)}
+.search svg{color:var(--sec);flex-shrink:0}
+.search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;font-family:inherit;min-width:0}
+.search input::placeholder{color:var(--sec)}
+.countline{font-size:13px;color:var(--sec);margin:2px 2px 10px}
+
+.gsec{font-size:13px;color:var(--sec);font-weight:600;margin:20px 0 10px;text-transform:none}
+.gitem{padding:0}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  background:none;border:0;color:var(--text);font-size:16px;font-weight:600;text-align:left;
+  padding:15px 16px;cursor:pointer;font-family:inherit;line-height:1.4;
+  transition:transform .15s cubic-bezier(.2,.7,.3,1)}
+.ghead:active{transform:scale(.98)}
+.gbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.7,.3,1)}
+.gitem.open .gbody{grid-template-rows:1fr}
+.gbody-in{overflow:hidden}
+.gitem.open .chev{transform:rotate(90deg)}
+.gdef{padding:0 16px 15px;color:var(--sec2);font-size:15px;line-height:1.6}
+.empty{text-align:center;color:var(--sec);padding:30px 0;font-size:15px}
+
+.tabbar{position:fixed;bottom:calc(16px + var(--sab));left:50%;transform:translateX(-50%);
+  display:flex;gap:2px;background:rgba(30,30,32,.78);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:6px;z-index:20;
+  box-shadow:0 12px 34px rgba(0,0,0,.65)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:84px;
+  background:none;border:0;border-radius:20px;color:var(--sec);padding:8px 10px 6px;cursor:pointer;
+  font-size:10.5px;font-weight:600;font-family:inherit;letter-spacing:.2px;
+  transition:background .2s,color .2s,transform .15s}
+.tabbar button:active{transform:scale(.95)}
+.tabbar button.active{color:#64AFFF;background:rgba(10,132,255,.15)}
+
+.dict-term{color:#64AFFF;cursor:pointer;border-bottom:1px dashed rgba(100,175,255,.55);transition:opacity .2s}
+.dict-term:active{opacity:.6}
+.check-row{display:flex;align-items:center;gap:13px;width:100%;background:none;border:0;padding:15px 16px;
+  cursor:pointer;font-family:inherit;text-align:left;color:var(--text);
+  transition:transform .15s cubic-bezier(.2,.7,.3,1)}
+.check-row:active{transform:scale(.98)}
+.ckbox{width:27px;height:27px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background .3s,border-color .3s}
+.ckbox svg{opacity:0;transform:scale(.4);transition:opacity .25s,transform .25s cubic-bezier(.2,.7,.3,1);color:#fff}
+.check-row.done .ckbox{background:var(--ok);border-color:var(--ok)}
+.check-row.done .ckbox svg{opacity:1;transform:scale(1)}
+.cktext{font-size:15.5px;line-height:1.45;transition:color .3s}
+.check-row.done .cktext{color:var(--sec);text-decoration:line-through}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;
+  transition:opacity .3s;z-index:40}
+.sheet-backdrop.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0 auto;max-width:640px;
+  background:rgba(28,28,30,.96);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:22px 22px 0 0;
+  padding:10px 18px calc(18px + var(--sab));
+  transform:translateY(108%);transition:transform .38s cubic-bezier(.2,.8,.25,1)}
+.sheet.open{transform:none}
+.grabber{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:2px auto 16px}
+.sheet-title{font-size:19px;font-weight:700;margin-bottom:8px;padding-right:8px}
+.sheet-def{color:var(--sec2);font-size:15.5px;line-height:1.6;margin-bottom:18px}
+.sheet .btn{margin-top:0}
+
+/* ---- кнопка полного экрана ---- */
+.kbhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.kbhead .big-title{margin-bottom:4px}
+.fs-btn{width:42px;height:42px;border-radius:13px;background:var(--fill);border:1px solid var(--sep);
+  color:var(--sec);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  font-family:inherit;transition:transform .15s cubic-bezier(.2,.7,.3,1),color .2s,border-color .2s,background .2s}
+.fs-btn:active{transform:scale(.92)}
+.fs-btn.on{color:#64AFFF;background:rgba(10,132,255,.16);border-color:rgba(10,132,255,.45)}
+
+/* ---- атмосферный фон: дроны, антенны, пропеллеры (opacity .05, fixed) ---- */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%3E%3Cg%20stroke%3D%22%234FA9FF%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cg%20transform%3D%22translate%2815%2C15%29%20scale%286.2%29%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M10.7%2010.7%206.6%206.6M13.3%2010.7l4.1-4.1M10.7%2013.3l-4.1%204.1M13.3%2013.3l4.1%204.1%22%2F%3E%3Ccircle%20cx%3D%225.6%22%20cy%3D%225.6%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2218.4%22%20cy%3D%225.6%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%225.6%22%20cy%3D%2218.4%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2218.4%22%20cy%3D%2218.4%22%20r%3D%222.2%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28150%2C118%29%20scale%284.6%29%22%3E%3Cpath%20d%3D%22M12%2021v-7%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2211.5%22%20r%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M8.8%208.4a4.5%204.5%200%200%201%206.4%200%22%2F%3E%3Cpath%20d%3D%22M6.5%206.1a7.8%207.8%200%200%201%2011%200%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2818%2C150%29%20scale%284.4%29%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.6%22%2F%3E%3Cellipse%20cx%3D%2217.5%22%20cy%3D%228.5%22%20rx%3D%224.8%22%20ry%3D%221.9%22%20transform%3D%22rotate%28-40%2017.5%208.5%29%22%2F%3E%3Cellipse%20cx%3D%226.5%22%20cy%3D%2215.5%22%20rx%3D%224.8%22%20ry%3D%221.9%22%20transform%3D%22rotate%28-40%206.5%2015.5%29%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28158%2C30%29%20scale%283.8%29%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.6%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%225.8%22%20rx%3D%222%22%20ry%3D%225%22%2F%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2218.2%22%20rx%3D%222%22%20ry%3D%225%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") repeat;
+  background-attachment:fixed;background-size:240px 240px}
+
+/* ---- кольцо прогресса курса ---- */
+.ring-card{display:flex;align-items:center;gap:18px;padding:16px 14px}
+.ring-wrap{position:relative;flex-shrink:0}
+.ring-track{stroke:rgba(255,255,255,.1)}
+.ring-val{transition:stroke-dashoffset 1.2s cubic-bezier(.3,.7,.3,1)}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-pct{font-size:27px;font-weight:800;letter-spacing:.3px}
+.ring-label{font-size:10.5px;color:var(--sec);letter-spacing:.5px;margin-top:2px;text-transform:uppercase}
+.ring-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.ring-stat-v{font-size:21px;font-weight:700}
+.ring-stat-l{font-size:12px;color:var(--sec);margin-top:1px}
+
+
+/* ===== PREMIUM VISUAL REFRESH ===== */
+:root{
+  --bg:#070b14;--card:rgba(17,26,43,.76);--card-solid:#111b2d;
+  --fill:rgba(148,169,205,.12);--text:#f4f7ff;--sec:#8e9bb2;--sec2:#c5cee0;
+  --accent:#4b9dff;--ok:#39d99a;--bad:#ff647c;--warn:#ffbd66;
+  --sep:rgba(164,190,232,.13);
+}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{
+ background:radial-gradient(ellipse at 50% -12%,rgba(31,104,190,.27),transparent 43%),
+ radial-gradient(ellipse at 100% 42%,rgba(37,76,145,.13),transparent 38%),
+ linear-gradient(160deg,#080d18 0%,#090f1d 48%,#070b14 100%);
+ background-attachment:fixed;
+}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;
+ background-image:linear-gradient(rgba(120,160,220,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,220,.035) 1px,transparent 1px);
+ background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 82%)}
+#app{z-index:1;padding-top:8px}
+.big-title{font-size:clamp(30px,7vw,38px);letter-spacing:-1.15px;line-height:1.12;
+ background:linear-gradient(110deg,#fff 15%,#c7e1ff 65%,#7ebaff);-webkit-background-clip:text;background-clip:text;color:transparent;
+ text-shadow:0 8px 34px rgba(48,137,255,.12)}
+.sub{color:#93a4c0;font-size:14px;letter-spacing:.15px;margin-top:7px;margin-bottom:22px}
+.section-title,.gsec{color:#8fa4c5;letter-spacing:1.15px;text-transform:uppercase;font-size:11px}
+.card{background:linear-gradient(145deg,rgba(23,36,58,.84),rgba(12,20,34,.82));
+ border:1px solid rgba(151,184,235,.14);border-radius:22px;
+ box-shadow:0 14px 36px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);
+ -webkit-backdrop-filter:blur(22px) saturate(145%);backdrop-filter:blur(22px) saturate(145%);
+ transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .35s}
+.card.tappable{position:relative;overflow:hidden}
+.card.tappable::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+ background:linear-gradient(110deg,transparent,rgba(93,163,255,.09),transparent);transform:translateX(-70%);transition:opacity .3s}
+.card.tappable:hover{transform:translateY(-2px);border-color:rgba(93,163,255,.34);box-shadow:0 18px 42px rgba(0,0,0,.25),0 0 28px rgba(45,126,230,.08)}
+.card.tappable:hover::before{opacity:1;transform:translateX(0);transition:transform .65s,opacity .3s}
+.card.tappable:active{transform:scale(.985)}
+.row{padding:15px 16px;gap:14px}
+.row-ico{width:44px;height:44px;border-radius:14px;color:#8bc2ff;
+ background:linear-gradient(145deg,rgba(69,147,255,.2),rgba(44,91,157,.12));
+ border:1px solid rgba(102,169,255,.16);box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.row-title{font-size:15.5px;letter-spacing:-.15px}
+.row-sub{color:#8d9bb4;font-size:12.5px;line-height:1.4;margin-top:4px}
+.chev{color:#627795}
+.badge{letter-spacing:.2px;padding:4px 10px}
+.badge.ok{background:rgba(57,217,154,.13);color:#64e5b2}
+.badge.done{background:rgba(75,157,255,.16);color:#8bc2ff}
+.btn{border-radius:15px;padding:16px 18px;background:linear-gradient(115deg,#247de5,#55aaff 58%,#398cf0);
+ box-shadow:0 9px 24px rgba(35,125,229,.23),inset 0 1px rgba(255,255,255,.2);letter-spacing:.1px;
+ transition:transform .25s cubic-bezier(.2,.8,.2,1),filter .25s,box-shadow .25s}
+.btn:hover{filter:brightness(1.09);box-shadow:0 12px 30px rgba(35,125,229,.3),inset 0 1px rgba(255,255,255,.24)}
+.btn:active,.big-btn:active{transform:scale(.975)}
+.btn.ghost{background:rgba(24,37,58,.8);box-shadow:inset 0 1px rgba(255,255,255,.04);border-color:rgba(151,184,235,.17);color:#c7d7f0}
+.big-btn{border-radius:20px;padding:22px 20px;min-height:124px;position:relative;overflow:hidden;margin-bottom:13px;
+ box-shadow:0 14px 32px rgba(0,0,0,.2);transition:transform .3s,filter .3s,box-shadow .3s}
+.big-btn::after{content:"";position:absolute;width:170px;height:170px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-45px;top:-85px;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 46px rgba(255,255,255,.02)}
+.big-btn.blue{background:linear-gradient(120deg,#1765c7,#2789ed 60%,#55a9ff)}
+.big-btn.gray{background:linear-gradient(120deg,#17263e,#1c304e);border:1px solid rgba(146,184,240,.16)}
+.big-btn .bt{font-size:20px;letter-spacing:-.3px}.big-btn .bs{max-width:90%;font-size:13px;opacity:.84}
+.backlink{font-weight:650;margin:2px 0 12px;transition:transform .2s,opacity .2s}.backlink:active{transform:translateX(-3px)}
+.content{padding:23px 20px}.content h2{font-size:23px;letter-spacing:-.5px;line-height:1.2;margin-bottom:16px}
+.content p,.content ul,.content ol{color:#b9c6db;line-height:1.72;font-size:15px}
+.content b{color:#f4f7ff}.content li{padding-left:3px;margin-bottom:9px}
+.pill{background:rgba(75,157,255,.13);border:1px solid rgba(75,157,255,.2);color:#91c7ff;border-radius:999px}
+.progressbar{height:7px;background:rgba(146,169,207,.14);border-radius:99px}
+.progressbar i{background:linear-gradient(90deg,#287ee8,#69bcff);box-shadow:0 0 12px rgba(75,157,255,.45)}
+.opt{border-radius:16px;padding:15px;background:linear-gradient(145deg,rgba(22,35,56,.82),rgba(13,22,37,.9));
+ border-color:rgba(151,184,235,.14);line-height:1.5}
+.opt:hover:not(:disabled){border-color:rgba(75,157,255,.48);background:rgba(35,64,101,.65)}
+.opt .ltr{border-radius:10px;background:rgba(255,255,255,.035)}
+.opt.sel{background:rgba(42,112,197,.17);box-shadow:0 0 0 3px rgba(75,157,255,.07)}
+.explain{border-radius:16px;background:rgba(18,36,43,.78);border:1px solid rgba(57,217,154,.16);border-left:3px solid var(--ok)}
+.explain.bad{background:rgba(49,25,37,.65);border-color:rgba(255,100,124,.16);border-left-color:var(--bad)}
+.search{background:rgba(143,169,210,.1);border:1px solid rgba(151,184,235,.12);border-radius:15px;padding:13px 14px}
+.search:focus-within{box-shadow:0 0 0 3px rgba(75,157,255,.15);border-color:rgba(75,157,255,.42)}
+.ghead{padding:17px 18px}.gbody{transition:grid-template-rows .42s cubic-bezier(.2,.8,.2,1)}
+.gdef{color:#b9c6db;line-height:1.7}
+.tabbar{bottom:calc(14px + var(--sab));gap:4px;padding:7px;background:rgba(12,20,34,.82);
+ border:1px solid rgba(151,184,235,.17);border-radius:24px;box-shadow:0 16px 44px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.06)}
+.tabbar button{min-width:88px;border-radius:17px;padding:9px 11px 7px;transition:background .3s,color .3s,transform .25s}
+.tabbar button.active{color:#a5d2ff;background:linear-gradient(145deg,rgba(47,131,231,.23),rgba(47,131,231,.1));box-shadow:inset 0 0 0 1px rgba(88,163,255,.13)}
+.fs-btn{border-radius:14px;background:rgba(143,169,210,.1);border-color:rgba(151,184,235,.14);color:#a9bad5}
+.ring-card{padding:19px 17px;gap:20px;background:linear-gradient(125deg,rgba(22,43,70,.92),rgba(13,23,39,.88))}
+.ring-wrap svg{filter:drop-shadow(0 0 9px rgba(75,157,255,.18))}.ring-track{stroke:rgba(150,180,224,.13)}
+.ring-pct{background:linear-gradient(140deg,#fff,#8ec7ff);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:29px}
+.ring-stat-v{font-size:23px;letter-spacing:-.5px}.ring-stat-l{color:#91a2bd}
+.sheet{background:rgba(15,25,42,.97);border-color:rgba(151,184,235,.18);box-shadow:0 -20px 70px rgba(0,0,0,.4)}
+.sheet-backdrop{background:rgba(1,5,12,.7);backdrop-filter:blur(5px)}
+.dict-term{color:#8bc2ff;border-bottom-color:rgba(139,194,255,.5)}
+.hint{color:#8292ac}
+.empty{color:#8d9bb4}
+/* More fluid screen changes and staggered content reveal */
+#app.anim{animation:premiumEnter .48s cubic-bezier(.2,.75,.2,1) both}
+@keyframes premiumEnter{from{opacity:0;transform:translate3d(0,13px,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+#app.anim .card,#app.anim .big-btn,#app.anim .opt{animation:itemRise .48s cubic-bezier(.2,.75,.2,1) both}
+#app.anim .card:nth-child(2),#app.anim .opt:nth-child(2){animation-delay:.035s}
+#app.anim .card:nth-child(3),#app.anim .opt:nth-child(3){animation-delay:.07s}
+#app.anim .card:nth-child(4),#app.anim .opt:nth-child(4){animation-delay:.105s}
+@keyframes itemRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:700px){#app{padding-left:20px;padding-right:20px}.big-title{font-size:39px}.card{border-radius:24px}}
+@media(max-width:380px){.tabbar button{min-width:76px;padding-left:8px;padding-right:8px}.ring-card{gap:12px}.ring-wrap svg{width:104px;height:104px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabbar">
+  <button id="tab-kb" data-act="tab" data-tab="kb">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    База знаний</button>
+  <button id="tab-tests" data-act="tab" data-tab="tests">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
+    Тесты</button>
+  <button id="tab-dict" data-act="tab" data-tab="dict">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+    Справочник</button>
+</nav>
+<div id="sheet-backdrop" class="sheet-backdrop"></div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true">
+  <div class="grabber"></div>
+  <div class="sheet-title" id="sheet-title"></div>
+  <div class="sheet-def" id="sheet-def"></div>
+  <button type="button" class="btn" id="sheet-close">Закрыть</button>
+</div>
+<script>
+/* ---- PWA: динамический манифест (совместимо со старыми браузерами) ---- */
+var kovalPwa = {};
+try {
+  kovalPwa.manifest = {
+    name: "Коваль", short_name: "Коваль", start_url: ".", display: "standalone",
+    background_color: "#080d18", theme_color: "#080d18",
+    icons: [{ src: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGRlZnM+PHN0eWxlPi5jbHtmaWxsOiMwQTg0RkY7fTwvc3R5bGU+PC9kZWZzPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjExIiBjbGFzcz0iY2wiLz48cGF0aCBkPSJNMTIgNnYxMk03IDlsMTAgNk03IDE1bDEwLTYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=", sizes: "any", type: "image/svg+xml", purpose: "any" }]
+  };
+  kovalPwa.blob = new Blob([JSON.stringify(kovalPwa.manifest)], {type: "application/json"});
+  kovalPwa.url = URL.createObjectURL(kovalPwa.blob);
+  kovalPwa.link = document.createElement("link");
+  kovalPwa.link.rel = "manifest";
+  kovalPwa.link.href = kovalPwa.url;
+  document.head.appendChild(kovalPwa.link);
+} catch (e) { /* без поддержки Blob/манифеста приложение всё равно работает */ }
+
+"use strict";
+window.addEventListener('error', function(e){
+  try{
+    var d = document.createElement('div');
+    d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:96px;z-index:9999;'
+      +'background:#3A1214;color:#FFB4AB;border:1px solid rgba(255,69,58,.45);border-radius:12px;'
+      +'padding:10px 12px;font:12.5px/1.5 monospace;white-space:pre-wrap;word-break:break-word');
+    d.textContent = 'Ошибка приложения: ' + (e.message||'') + (e.lineno ? ' (строка '+e.lineno+')' : '');
+    (document.body || document.documentElement).appendChild(d);
+  }catch(x){}
+});
+var CHAPTERS = [{"id": 1, "title": "Беспилотные летательные аппараты", "content": "<h2>Беспилотные летательные аппараты</h2>\n<p>Знакомство с темой БПЛА. Из чего складывается их тактическая ценность: снижение рисков для личного состава, расширение возможностей разведки, повышение точности ударов, экономическая выгода и универсальность применения.</p>\n<p>Оператору нужны не только навыки пилотирования: сборка, настройка, обслуживание и ремонт аппаратов — обязательная часть профессии. Материалы курса основаны на проекте <b>VORON FPV</b>.</p>"}, {"id": 2, "title": "Основные понятия и определения", "content": "<h2>Основные понятия и определения</h2>\n<p>Базовый словарь оператора БПЛА.</p>\n<ul>\n<li>Самолётный тип держится за счёт подъёмной силы крыльев (разницы давлений), роторный — за счёт направленной тяги винтов.</li>\n<li>Полезная нагрузка — всё, что БПЛА переносит помимо собственных компонентов ради конкретной задачи.</li>\n<li>FPV-дрон отличается от коммерческого коптера скоростью и манёвренностью; видео чаще выводится на очки или шлем оператора.</li>\n<li>Радиопрозрачность материала проверяют в микроволновке: нагрелся — поглощает волны.</li>\n<li>RSSI измеряется в дБм (отрицательные значения), LQ показывает целостность принимаемых данных в процентах.</li>\n<li>Протоколы связи (UART, I2C, PPM, SBUS, CRSF) — правила обмена данными между компонентами.</li>\n</ul>"}, {"id": 3, "title": "Классификация БПЛА", "content": "<h2>Классификация БПЛА</h2>\n<p>Российская классификация строится на взлётной массе и дальности полёта. «Микро и мини БПЛА ближнего действия» — это 0–5 кг.</p>\n<p>Наиболее востребованы мультироторные аппараты: вертикальный взлёт и посадка, работа в ограниченном пространстве, манёвренность, простота конструкции, зависание, компактность и низкая стоимость. Квадрокоптеры — оптимальный баланс характеристик, доступности и энергоэффективности для малых подразделений.</p>"}, {"id": 4, "title": "Система обмена данными между оператором и дроном", "content": "<h2>Система обмена данными между оператором и дроном</h2>\n<p>Четыре вида связи: радиосвязь, сотовая, спутниковая и проводная.</p>\n<ul>\n<li>Проводная связь: высокая пропускная способность, стабильность, устойчивость к РЭБ — но дрон ограничен длиной кабеля.</li>\n<li>Аналоговая радиосвязь слабее в шифровании и защите.</li>\n<li>Полная прямая совместимость аналоговых и цифровых систем невозможна из-за фундаментальных различий сигналов.</li>\n<li>Чем ниже частота радиоволны, тем больше длина волны и дальность — но растёт вероятность задержек.</li>\n</ul>"}, {"id": 5, "title": "Принцип работы квадрокоптера", "content": "<h2>Принцип работы квадрокоптера</h2>\n<p>Дрон маневрирует изменением тяги моторов:</p>\n<ul>\n<li><b>Pitch (тангаж)</b> — вперёд/назад: скорость задних пропеллеров растёт, передних падает (или наоборот).</li>\n<li><b>Roll (крен)</b> — влево/вправо: разница тяги между пропеллерами левого и правого борта.</li>\n<li><b>Yaw (рыскание)</b> — вращение вокруг вертикальной оси за счёт разницы тяги пропеллеров, вращающихся в противоположные стороны.</li>\n</ul>"}, {"id": 6, "title": "Конструкция FPV-дронов", "content": "<h2>Конструкция FPV-дронов</h2>\n<p>Обязательные компоненты: полётный контроллер, ESC, моторы, пропеллеры, приёмник радиоуправления (RX), видеопередатчик (VTX), камера, рама, АКБ.</p>\n<p>GPS-модуль — опциональный компонент. Визуальная информация с бортовой камеры обычно выводится прямо на очки или шлем оператора.</p>"}, {"id": 7, "title": "Рама", "content": "<h2>Рама</h2>\n<p>Первостепенные требования: максимальная прочность и минимальный вес.</p>\n<ul>\n<li><b>Карбон</b> проводит ток и не радиопрозрачен — проводники на раме изолируют.</li>\n<li><b>Стеклотекстолит</b> дешевле, радиопрозрачен, не проводит ток, но тяжелее, менее жёсткий и хуже держит удары.</li>\n<li>Размер в дюймах — максимальный размер пропеллеров; в миллиметрах — диагональ между осями моторов.</li>\n</ul>"}, {"id": 8, "title": "Пропеллеры", "content": "<h2>Пропеллеры</h2>\n<p>Маркировка «5×3,5×3» — диаметр 5 дюймов, шаг 3,5 дюйма, 3 лопасти. Буква «R» — вращение по часовой стрелке (CW), без неё — против (CCW).</p>\n<p>Bullnose (BN) — закруглённые концы: больше тяга, но выше расход энергии и шум. Normal (N) — заострённые: тяга ниже, зато экономичнее.</p>"}, {"id": 9, "title": "Двигатели", "content": "<h2>Двигатели</h2>\n<p>Маркировка «X2812-900KV»: 28 мм — диаметр статора, 12 мм — высота статора, 900 — об/мин на каждый вольт без нагрузки.</p>\n<p>Теоретические максимальные обороты = kV × напряжение (пример: 900 kV × 22,2 В = 19 980 об/мин). Обозначение «12N14P» — 12 катушек в статоре и 14 магнитов в роторе.</p>"}, {"id": 10, "title": "Электронные регуляторы скорости", "content": "<h2>Электронные регуляторы скорости</h2>\n<p>ESC получают команды от полётного контроллера, преобразуют энергию АКБ и регулируют мощность каждого двигателя, защищая моторы и батарею от перегрузок.</p>\n<p>Цифровой протокол DShot передаёт данные в цифровом виде: устойчив к помехам, со встроенной проверкой ошибок — в отличие от аналоговых PWM и OneShot.</p>\n<p>Номинал ESC выбирают с запасом 10–30% от максимального тока мотора: для 30 А — 35–40 А.</p>"}, {"id": 11, "title": "BEC", "content": "<h2>BEC</h2>\n<p>UBEC преобразует напряжение АКБ в более низкое для питания бортовой электроники. Импульсный преобразователь (switching regulator) эффективнее линейного — меньше потерь в тепло.</p>"}, {"id": 12, "title": "Аккумуляторная батарея", "content": "<h2>Аккумуляторная батарея</h2>\n<ul>\n<li>Номинал банки LiPo — 3,7 В; полный заряд 4,2 В, полный разряд 3,0 В.</li>\n<li>«6S1P» — 6 банок последовательно, одна группа; номинальное напряжение 22,2 В.</li>\n<li>Максимальный разрядный ток = C-рейтинг × ёмкость (70C × 3,5 Ач = 245 А).</li>\n<li>Маркировку могут завышать: рабочий ток держат в пределах ~70% C-рейтинга, а суммарный ток моторов не должен превышать разрядный ток АКБ.</li>\n</ul>"}, {"id": 13, "title": "Зарядное устройство", "content": "<h2>Зарядное устройство</h2>\n<ul>\n<li>Ток «1C» численно равен ёмкости АКБ: для 3,5 Ач это 3,5 А.</li>\n<li>Максимальный ток заряда = мощность зарядника ÷ конечное напряжение (пример: 150 Вт / 25,2 В ≈ 6 А).</li>\n<li>Внутреннее сопротивление измеряют на полностью заряженной АКБ; высокое значение — батарея отдаёт меньше тока, энергия уходит в тепло. Свыше 20 мОм — стоит подумать о замене.</li>\n</ul>"}, {"id": 14, "title": "Меры безопасности при зарядке и хранении АКБ", "content": "<h2>Меры безопасности при зарядке и хранении АКБ</h2>\n<p>Самое важное правило: никогда не оставлять заряжаемые АКБ без присмотра.</p>\n<p>Для хранения — уровень заряда 30–50% (около 3,8 В на ячейку). Возгорание LiPo тушат порошковыми или углекислотными огнетушителями.</p>"}, {"id": 15, "title": "Приёмник радиоуправления", "content": "<h2>Приёмник радиоуправления</h2>\n<ul>\n<li>868/915 МГц — большая дальность и лучшее проникновение через препятствия, но могут быть более подвержены помехам; 2,4 ГГц — баланс дальности и устойчивости к помехам, зато перегружены в городе.</li>\n<li>SBUS — цифровой протокол: много каналов управления по одному проводу, один из самых популярных.</li>\n<li>Diversity — две антенны: приёмник выбирает лучшую или объединяет их сигнал, повышая надёжность приёма.</li>\n</ul>"}, {"id": 16, "title": "Камера", "content": "<h2>Камера</h2>\n<ul>\n<li>CMOS дают большее разрешение, гибкость настроек и низкую задержку, но могут искажать картинку; CCD стабильнее в сложном освещении. CMOS практически вытеснил CCD.</li>\n<li>Чем меньше число формата, тем крупнее матрица: 1/1,8\" больше, чем 1/3\".</li>\n<li>PAL: 720×576 при 25 кадр/с — выше разрешение; NTSC: 720×480 при 30 кадр/с — выше частота кадров.</li>\n<li>Latency — время захвата, обработки и передачи изображения на VTX; у аналоговых почти незаметна, у цифровых выше.</li>\n</ul>"}, {"id": 17, "title": "Видеопередатчик", "content": "<h2>Видеопередатчик</h2>\n<p>Военные FPV летают на аналоговых VTX: дёшево, низкая задержка, меньший размер при той же или большей мощности.</p>\n<p>Для полётов на 2–3 км достаточно 600–800 мВт; для военных FPV на больших дистанциях — от 1,5 Вт. Основная частота FPV-видео — 5,8 ГГц: большая дальность, хорошее качество, минимальная задержка, но сигнал хуже проходит через препятствия.</p>"}, {"id": 18, "title": "OSD. Зуммер", "content": "<h2>OSD. Зуммер</h2>\n<p>OSD накладывает на видеопоток полётную информацию и телеметрию: заряд батареи, напряжение, ток, GPS-координаты, высоту, время полёта, скорость, режим полёта.</p>\n<p>Автономный зуммер имеет собственный аккумулятор и включается при потере питания или сигнала от контроллера; активный подключён к контроллеру и управляется им.</p>"}, {"id": 19, "title": "Полётный контроллер", "content": "<h2>Полётный контроллер</h2>\n<p>«Мозг» дрона: получает данные от датчиков (гироскоп, акселерометр, барометр, GPS), обрабатывает их и посылает сигналы на ESC.</p>\n<p>Самый распространённый форм-фактор в военных FPV — 30,5×30,5 мм. Прошивки: Betaflight, iNav, Emuflight, ArduPilot, KISS. Самая популярная — Betaflight: простая в освоении, с открытым исходным кодом.</p>"}];
+var QUESTIONS = [{"chapterId": 1, "q": "Что в совокупности формирует значительное тактическое преимущество БПЛА, по тексту книги?", "o": ["Только экономическая выгода серийного производства дронов", "Снижение рисков для личного состава, расширение возможностей разведки, повышение точности ударов, экономическая выгода и универсальность применения", "Исключительно возможность полёта в любую погоду", "Способность аппарата летать без связи с оператором"], "c": 1, "e": "Снижение рисков для личного состава, расширение возможностей разведки, повышение точности ударов, экономическая выгода и универсальность применения."}, {"chapterId": 1, "q": "Что должен уметь оператор БПЛА, помимо управления аппаратом в бою?", "o": ["Разбираться в сборке, настройке, обслуживании и ремонте БПЛА", "Программировать прошивки полётных контроллеров на языке Python", "Конструировать новые рамы и пропеллеры с нуля", "Разрабатывать средства обнаружения БПЛА противника"], "c": 0, "e": "Разбираться в сборке, настройке, обслуживании и ремонте БПЛА."}, {"chapterId": 1, "q": "На материалах какого проекта, по словам автора, основана данная работа?", "o": ["KUB FPV", "PERESVET FPV", "VORON FPV", "TALON FPV"], "c": 2, "e": "VORON FPV."}, {"chapterId": 2, "q": "Чем БПЛА самолётного типа отличается от роторного (например, квадрокоптера)?", "o": ["Роторный летает за счёт подъёмной силы крыльев, самолётный — за счёт тяги винтов", "Самолётный летает за счёт подъёмной силы крыльев (разницы давлений), роторный — за счёт направленной тяги винтов", "Принципиальных различий в создании подъёмной силы нет", "Самолётный держится в воздухе за счёт аэростатической силы"], "c": 1, "e": "Самолётный летает за счёт подъёмной силы крыльев (разницы давлений), роторный — за счёт направленной тяги винтов."}, {"chapterId": 2, "q": "Что такое полезная нагрузка БПЛА?", "o": ["Всё, что БПЛА переносит помимо собственных компонентов для выполнения определённой задачи", "Вес аккумуляторной батареи и двигателей", "Масса рамы и крепёжных элементов", "Максимальный вес, который выдерживает рама"], "c": 0, "e": "Всё, что БПЛА переносит помимо собственных компонентов для выполнения определённой задачи."}, {"chapterId": 2, "q": "Чем FPV-дрон выделяется на фоне коммерческого квадрокоптера?", "o": ["Более стабильным полётом и большим временем полёта", "Исключительно большими габаритами и весом", "Повышенной скоростью и манёвренностью при менее стабильном полёте; видео чаще выводится на очки или шлем оператора", "Отсутствием бортовой камеры"], "c": 2, "e": "Повышенной скоростью и манёвренностью при менее стабильном полёте; видео чаще выводится на очки или шлем оператора."}, {"chapterId": 2, "q": "Как проверить радиопрозрачность материала в домашних условиях?", "o": ["Поднести к образцу постоянный магнит и оценить притяжение", "Замерить сопротивление образца мультиметром", "Опустить образец в воду и оценить его водонепроницаемость", "Поместить образец в микроволновку на несколько секунд: если он нагрелся — материал поглощает волны и не является радиопрозрачным"], "c": 3, "e": "Поместить образец в микроволновку на несколько секунд: если он нагрелся — материал поглощает волны и не является радиопрозрачным."}, {"chapterId": 2, "q": "В каких единицах измеряется RSSI и как меняются его значения по мере ослабления сигнала?", "o": ["В процентах; значения растут по мере ослабления сигнала", "В дБм; значения — отрицательные числа, убывающие по мере ослабления сигнала (предел 130 дБм)", "В вольтах; значения не зависят от силы сигнала", "В дБм; значения — положительные числа, растущие по мере ослабления"], "c": 1, "e": "В дБм; значения — отрицательные числа, убывающие по мере ослабления сигнала (предел 130 дБм)."}, {"chapterId": 2, "q": "Что показывает LQ (LQI) — индикатор качества связи?", "o": ["Уровень мощности передатчика дрона", "Ёмкость аккумуляторной батареи", "Целостность принимаемых данных: 100% — полная передача пакетов, 0% — её отсутствие", "Количество подключённых спутников GPS"], "c": 2, "e": "Целостность принимаемых данных: 100% — полная передача пакетов, 0% — её отсутствие."}, {"chapterId": 2, "q": "Что такое протоколы связи (например, UART, I2C, PPM, SBUS, CRSF)?", "o": ["Частоты, на которых работает видеопередатчик", "Типы антенных разъёмов (SMA, MMCX, U.FL)", "Названия прошивок полётных контроллеров", "Набор правил и стандартов, позволяющих компонентам дрона и внешним устройствам обмениваться данными и эффективно взаимодействовать"], "c": 3, "e": "Набор правил и стандартов, позволяющих компонентам дрона и внешним устройствам обмениваться данными и эффективно взаимодействовать."}, {"chapterId": 3, "q": "На чём основана российская классификация БПЛА, использованная в книге?", "o": ["На типе силовой установки (поршневая, реактивная)", "На взлётной массе и дальности полёта аппарата", "На количестве роторов (квадро-, гекса-, октокоптеры)", "На стоимости аппарата"], "c": 1, "e": "На взлётной массе и дальности полёта аппарата."}, {"chapterId": 3, "q": "Какая взлётная масса соответствует категории «микро и мини БПЛА ближнего действия»?", "o": ["0–5 кг", "5–50 кг", "50–100 кг", "100–300 кг"], "c": 0, "e": "0–5 кг."}, {"chapterId": 3, "q": "Почему, по тексту книги, наиболее востребованными стали БПЛА мультироторного типа?", "o": ["Вертикальный взлёт и посадка, применение в ограниченном пространстве, манёвренность, простота конструкции и обслуживания, зависание, компактность, низкая стоимость", "Исключительно большой радиус действия", "Способность нести наибольшую полезную нагрузку среди всех БПЛА", "Максимальная скорость полёта по сравнению с самолётными БПЛА"], "c": 0, "e": "Вертикальный взлёт и посадка, применение в ограниченном пространстве, манёвренность, простота конструкции и обслуживания, зависание, компактность, низкая стоимость."}, {"chapterId": 3, "q": "Почему в малых тактических подразделениях среди мультироторных чаще всего используются квадрокоптеры?", "o": ["Они единственные поддерживают спутниковую связь", "За счёт удачного баланса лётных характеристик, доступности и энергоэффективности", "Они не требуют никакого технического обслуживания", "За счёт максимальной среди всех БПЛА грузоподъёмности"], "c": 1, "e": "За счёт удачного баланса лётных характеристик, доступности и энергоэффективности."}, {"chapterId": 4, "q": "Какие четыре вида связи рассматривает книга?", "o": ["Радиосвязь, сотовая, спутниковая и проводная", "Оптоволоконная, инфракрасная, лазерная и радиосвязь", "Wi-Fi, Bluetooth, LTE и Zigbee", "Аналоговая, цифровая, проводная и оптическая"], "c": 0, "e": "Радиосвязь, сотовая, спутниковая и проводная."}, {"chapterId": 4, "q": "В чём главное преимущество проводной связи для дронов и её недостаток?", "o": ["Преимущества: дальность до сотен километров; недостаток: высокая стоимость", "Преимущества: полная незаметность; недостаток: высокая задержка передачи", "Преимущества: высокая пропускная способность, стабильное соединение, низкие задержки и устойчивость к помехам и средствам РЭБ; недостаток: ограничение мобильности дрона длиной кабеля", "Преимущества: устойчивость к РЭБ; недостаток: необходимость SIM-карты и тарифа"], "c": 2, "e": "Преимущества: высокая пропускная способность, стабильное соединение, низкие задержки и устойчивость к помехам и средствам РЭБ; недостаток: ограничение мобильности дрона длиной кабеля."}, {"chapterId": 4, "q": "В чём главный недостаток аналоговой радиосвязи по сравнению с цифровой?", "o": ["Ограниченные возможности шифрования и защиты — связь считается небезопасной и легко взламывается", "Полная невозможность передачи видеосигнала", "Обязательно более высокая задержка при любых условиях", "Меньшая дальность во всех случаях применения"], "c": 0, "e": "Ограниченные возможности шифрования и защиты — связь считается небезопасной и легко взламывается."}, {"chapterId": 4, "q": "Возможна ли полная прямая совместимость аналоговых и цифровых систем радиосвязи?", "o": ["Да, любая аналоговая система работает с любой цифровой напрямую", "Да, при совпадении несущей частоты", "Нет, совместимость достигается только переходом на Wi-Fi", "Нет, в силу фундаментальных различий в природе сигналов; достижение совместимости требует обязательного применения специальных технологий"], "c": 3, "e": "Нет, в силу фундаментальных различий в природе сигналов; достижение совместимости требует обязательного применения специальных технологий."}, {"chapterId": 4, "q": "Что происходит со сигналом при уменьшении частоты радиоволны?", "o": ["Увеличивается пропускная способность канала", "Волна интенсивнее поглощается растительностью и тканями человека", "Увеличивается длина волны — сигнал распространяется на большие расстояния, однако возрастает вероятность возникновения задержек", "Снижается дальность передачи"], "c": 2, "e": "Увеличивается длина волны — сигнал распространяется на большие расстояния, однако возрастает вероятность возникновения задержек."}, {"chapterId": 5, "q": "Как достигается движение квадрокоптера вперёд-назад (pitch/тангаж)?", "o": ["Одновременным изменением тяги всех четырёх моторов", "Увеличением скорости вращения задних пропеллеров и одновременным уменьшением передних (либо наоборот)", "Изменением тяги только моторов одного борта", "Механическим поворотом всех пропеллеров в одну сторону"], "c": 1, "e": "Увеличением скорости вращения задних пропеллеров и одновременным уменьшением передних (либо наоборот)."}, {"chapterId": 5, "q": "Как достигается перемещение квадрокоптера влево-вправо (roll/крен)?", "o": ["Увеличением скорости вращения пропеллеров с одной стороны и уменьшением с другой", "Увеличением скорости всех передних моторов одновременно", "Изменением тяги только диагональной пары моторов", "Одновременным уменьшением тяги всех моторов"], "c": 0, "e": "Увеличением скорости вращения пропеллеров с одной стороны и уменьшением с другой."}, {"chapterId": 5, "q": "Как осуществляется вращение квадрокоптера вокруг вертикальной оси (yaw/рыскание)?", "o": ["Наклоном всей рамы относительно горизонта", "Одновременным торможением двух соседних моторов", "За счёт изменения разницы в тяге между пропеллерами, вращающимися в противоположных направлениях", "Изменением тяги всех моторов в одну и ту же сторону"], "c": 2, "e": "За счёт изменения разницы в тяге между пропеллерами, вращающимися в противоположных направлениях."}, {"chapterId": 6, "q": "Какой из перечисленных компонентов FPV-дрона является опциональным, а не обязательным?", "o": ["GPS-модуль", "Видеопередатчик (VTX)", "Приёмник радиоуправления (RX)", "Электронный регулятор скорости (ESC)"], "c": 0, "e": "GPS-модуль."}, {"chapterId": 6, "q": "Куда чаще всего транслируется визуальная информация с камеры FPV-дрона?", "o": ["На дисплей смартфона, как у коммерческого квадрокоптера", "Непосредственно на очки или шлем оператора", "Только на экран пульта управления", "Только на записывающее устройство на борту дрона"], "c": 1, "e": "Непосредственно на очки или шлем оператора."}, {"chapterId": 7, "q": "Какие первостепенные требования предъявляются к раме квадрокоптера?", "o": ["Минимальная стоимость и максимальная площадь размещения", "Максимальная прочность и минимальный вес", "Электропроводность и радиопрозрачность", "Максимальный вес и гибкость"], "c": 1, "e": "Максимальная прочность и минимальный вес."}, {"chapterId": 7, "q": "Какая особенность карбона (углеродного волокна) требует изоляции проводников на раме?", "o": ["Карбон проводит электрический ток и не является радиопрозрачным", "Карбон интенсивно притягивает влагу", "Карбон разрушается при нагреве свыше 40 °C", "Карбон намагничивается и сбивает магнитометр"], "c": 0, "e": "Карбон проводит электрический ток и не является радиопрозрачным."}, {"chapterId": 7, "q": "Каковы особенности стеклотекстолита как материала рамы?", "o": ["Он легче карбона и прочнее него", "Он, как и карбон, проводит электрический ток", "Он дешевле карбона, радиопрозрачен, не проводит ток, но тяжелее и уступает карбону в жёсткости, а при ударах менее устойчив к разрушению", "Он применяется только в крупных и тяжёлых аппаратах"], "c": 2, "e": "Он дешевле карбона, радиопрозрачен, не проводит ток, но тяжелее и уступает карбону в жёсткости, а при ударах менее устойчив к разрушению."}, {"chapterId": 7, "q": "Что означает размерность рамы, указанная в дюймах, и размер, указанный в миллиметрах?", "o": ["Дюймы — диагональ рамы; миллиметры — диаметр пропеллеров", "И то и другое — высота стоек крепления полётного контроллера", "Дюймы — вес рамы; миллиметры — толщина пластины", "Дюймы — максимальный размер устанавливаемых пропеллеров; миллиметры — диагональное расстояние между центрами крепления моторов (осями двигателей)"], "c": 3, "e": "Дюймы — максимальный размер устанавливаемых пропеллеров; миллиметры — диагональное расстояние между центрами крепления моторов (осями двигателей)."}, {"chapterId": 8, "q": "Что означает маркировка пропеллера «5×3,5×3»?", "o": ["Шаг 5 дюймов, диаметр 3,5 дюйма, 3 витка резьбы", "Диаметр 5 дюймов, шаг 3,5 дюйма, 3 лопасти", "5 моторов, 3,5 А, 3 батареи", "Диаметр 5 см, шаг 3,5 см, 3 слоя углеткани"], "c": 1, "e": "Диаметр 5 дюймов, шаг 3,5 дюйма, 3 лопасти."}, {"chapterId": 8, "q": "Что означает буква «R» в маркировке пропеллера (например, 7040R)?", "o": ["Пропеллер вращается против часовой стрелки (CCW)", "Пропеллер имеет складную конструкцию (reversible)", "Пропеллер усилен армирующим слоем на концах лопастей", "Пропеллер вращается по часовой стрелке (CW)"], "c": 3, "e": "Пропеллер вращается по часовой стрелке (CW)."}, {"chapterId": 8, "q": "Чем лопасти типа BN (Bullnose) отличаются от типа N (Normal)?", "o": ["BN делают пропеллер легче и тише", "N предназначены исключительно для ночного полёта", "Закруглённые концы BN увеличивают площадь и тягу, но повышают расход энергии и шум; заострённые концы N снижают тягу, но уменьшают расход АКБ", "BN вращаются только против часовой стрелки"], "c": 2, "e": "Закруглённые концы BN увеличивают площадь и тягу, но повышают расход энергии и шум; заострённые концы N снижают тягу, но уменьшают расход АКБ."}, {"chapterId": 9, "q": "Что означает маркировка двигателя «X2812-900KV»?", "o": ["28 мм — диаметр статора, 12 мм — высота статора, 900 об/мин на каждый вольт приложенного напряжения без нагрузки", "28 г — вес двигателя, 12 мм — диаметр вала, 900 В — максимальное напряжение", "28 витков обмотки, 12 полюсов, 900 Вт мощности", "28 мм — диаметр рамы, 12 мм — шаг резьбы, 900 мА — ток"], "c": 0, "e": "28 мм — диаметр статора, 12 мм — высота статора, 900 об/мин на каждый вольт приложенного напряжения без нагрузки."}, {"chapterId": 9, "q": "Какова теоретическая максимальная частота вращения двигателя 900 kV, питаемого от АКБ с напряжением 22,2 В, без учёта потерь?", "o": ["900 об/мин", "19 980 об/мин (900 kV × 22,2 В)", "22 200 об/мин", "24 780 об/мин"], "c": 1, "e": "19 980 об/мин (900 kV × 22,2 В)."}, {"chapterId": 9, "q": "Что обозначает «12N14P» в технических характеристиках мотора?", "o": ["12 вольт номинального напряжения и 14 пунктов технической документации", "12 магнитов в статоре и 14 катушек в роторе", "12 катушек (обмоток) с медной проволокой в статоре и 14 магнитов в роторе", "Число витков обмотки и диаметр обмоточного провода"], "c": 2, "e": "12 катушек (обмоток) с медной проволокой в статоре и 14 магнитов в роторе."}, {"chapterId": 10, "q": "Что делают электронные регуляторы скорости (ESC)?", "o": ["Получая команды от полётного контроллера, преобразуют энергию АКБ и регулируют мощность, подаваемую на каждый двигатель; защищают моторы и АКБ от перегрузок", "Преобразуют аналоговый видеосигнал в цифровой", "Усиливают сигнал управления от приёмника", "Хранят телеметрию полёта на борту"], "c": 0, "e": "Получая команды от полётного контроллера, преобразуют энергию АКБ и регулируют мощность, подаваемую на каждый двигатель; защищают моторы и АКБ от перегрузок."}, {"chapterId": 10, "q": "В чём преимущество DShot перед аналоговыми протоколами (PWM, OneShot)?", "o": ["Не требует физического подключения проводов", "Данные передаются в цифровом виде — исключается влияние помех и искажений сигнала, а также обеспечивается встроенная проверка ошибок", "Работает только с аналоговыми камерами", "Вдвое снижает расход аккумуляторной батареи"], "c": 1, "e": "Данные передаются в цифровом виде — исключается влияние помех и искажений сигнала, а также обеспечивается встроенная проверка ошибок."}, {"chapterId": 10, "q": "Если максимальный ток потребления мотора составляет 30 А, какой номинальный ток ESC следует выбрать?", "o": ["Ровно 30 А — без всякого запаса", "25 А — с обязательным понижением тока", "35–40 А — с запасом 10–30% от максимального тока мотора", "Не менее 100 А — запас не регламентирован"], "c": 2, "e": "35–40 А — с запасом 10–30% от максимального тока мотора."}, {"chapterId": 11, "q": "Зачем нужен UBEC и почему импульсный преобразователь предпочтительнее линейного?", "o": ["UBEC повышает напряжение АКБ до 48 В для мощных моторов", "UBEC преобразует напряжение АКБ в более низкое для питания бортовой электроники; импульсный преобразователь (switching regulator) обеспечивает более высокую эффективность, чем линейный", "UBEC предназначен для зарядки LiPo-аккумуляторов в полёте", "UBEC усиливает видеосигнал перед передачей на землю"], "c": 1, "e": "UBEC преобразует напряжение АКБ в более низкое для питания бортовой электроники; импульсный преобразователь (switching regulator) обеспечивает более высокую эффективность, чем линейный."}, {"chapterId": 12, "q": "Каково номинальное напряжение одного элемента LiPo и от чего зависит фактическое?", "o": ["Номинал — 4,2 В; фактическое всегда остаётся 4,2 В", "Номинал — 3,7 В; фактическое зависит от заряда: 4,2 В — полный заряд, 3,0 В — полный разряд", "Номинал — 3,0 В; полный заряд — 3,7 В", "Номинал — 11,1 В независимо от числа ячеек"], "c": 1, "e": "Номинал — 3,7 В; фактическое зависит от заряда: 4,2 В — полный заряд, 3,0 В — полный разряд."}, {"chapterId": 12, "q": "Что означает маркировка аккумуляторной батареи «6S1P»?", "o": ["6 «банок», соединённых последовательно, и одна такая последовательная группа; номинальное напряжение 22,2 В", "6 банок, соединённых параллельно, и 1 — последовательно", "6 вольт номинала и 1 пик максимального тока", "6 ячеек ёмкостью по 1 Ач каждая"], "c": 0, "e": "6 «банок», соединённых последовательно, и одна такая последовательная группа; номинальное напряжение 22,2 В."}, {"chapterId": 12, "q": "Какой максимальный разрядный ток теоретически способна обеспечить АКБ с C-рейтингом 70C и ёмкостью 3,5 Ач?", "o": ["245 А (70C × 3,5 Ач)", "70 А", "7 А", "24,5 А"], "c": 0, "e": "245 А (70C × 3,5 Ач)."}, {"chapterId": 12, "q": "Почему рекомендуется, чтобы расчётный рабочий ток не превышал 70% от указанного C-рейтинга АКБ, и как проверить соответствие батареи двигателям?", "o": ["70% — это уровень заряда, ниже которого батарея выходит из строя", "Проверка выполняется умножением ёмкости на число ячеек", "Характеристики на маркировке могут быть завышены; проверка — суммарный максимальный ток двигателей не должен превышать разрядный ток АКБ (пример: 40 А × 4 = 160 А; батарея 60C 4 Ач → 240 А)", "Правило 70% связано с уровнем заряда, а не с током"], "c": 2, "e": "Характеристики на маркировке могут быть завышены; проверка — суммарный максимальный ток двигателей не должен превышать разрядный ток АКБ (пример: 40 А × 4 = 160 А; батарея 60C 4 Ач → 240 А)."}, {"chapterId": 13, "q": "Что означает ток заряда «1C»?", "o": ["Постоянный ток заряда 1 ампер для любой батареи", "Ток заряда численно равен ёмкости АКБ в ампер-часах: при ёмкости 3,5 Ач ток 1C составит 3,5 А", "Ток, равный 1% от ёмкости батареи", "Любой ток, при котором батарея заряжается за один час"], "c": 1, "e": "Ток заряда численно равен ёмкости АКБ в ампер-часах: при ёмкости 3,5 Ач ток 1C составит 3,5 А."}, {"chapterId": 13, "q": "Каков максимальный ток заряда 6S-батареи от зарядного устройства мощностью 150 Вт, если напряжение в конце зарядки около 25,2 В?", "o": ["Около 6 А (150 Вт / 25,2 В ≈ 5,95 А)", "Около 60 А", "Около 1,5 А", "Около 25 А"], "c": 0, "e": "Около 6 А (150 Вт / 25,2 В ≈ 5,95 А)."}, {"chapterId": 13, "q": "Что означает высокое внутреннее сопротивление ячейки АКБ и когда его измеряют?", "o": ["Его измеряют мультиметром на разряженной батарее; высокое значение говорит о новой батарее", "Это ёмкость батареи, выраженная в миллиомах", "Это число последовательных банок в батарее", "Его измеряют зарядным устройством на полностью заряженной АКБ; высокое значение означает, что батарея отдаёт меньше тока, а энергия теряется в виде тепла (свыше 20 мОм — рекомендуется рассмотреть замену)"], "c": 3, "e": "Его измеряют зарядным устройством на полностью заряженной АКБ; высокое значение означает, что батарея отдаёт меньше тока, а энергия теряется в виде тепла (свыше 20 мОм — рекомендуется рассмотреть замену)."}, {"chapterId": 14, "q": "Какое правило при зарядке литий-полимерных АКБ книга называет самым важным?", "o": ["Никогда не оставлять заряжаемые АКБ без присмотра", "Заряжать АКБ на максимально доступном токе", "Заряжать АКБ вблизи источника тепла для ускорения процесса", "Заряжать АКБ только в ночное время"], "c": 0, "e": "Никогда не оставлять заряжаемые АКБ без присмотра."}, {"chapterId": 14, "q": "Каков оптимальный уровень заряда литий-полимерной АКБ для хранения?", "o": ["100% — полностью заряженное состояние", "Примерно 30–50% (около 3,8 В на ячейку)", "0% — полностью разряженное состояние", "Около 10%"], "c": 1, "e": "Примерно 30–50% (около 3,8 В на ячейку)."}, {"chapterId": 14, "q": "Чем, по тексту книги, следует тушить возгорание литий-полимерных аккумуляторов?", "o": ["Порошковыми или углекислотными огнетушителями", "Обильным количеством воды", "Засыпанием места возгорания опилками", "Перекрыванием доступа кислорода тканью"], "c": 0, "e": "Порошковыми или углекислотными огнетушителями."}, {"chapterId": 15, "q": "Что дают приёмники 868/915 МГц по сравнению с частотой 2,4 ГГц?", "o": ["Меньшую дальность при полной защите от РЭБ", "Только увеличение скорости передачи видео", "Большую дальность действия и лучшее проникновение через препятствия, но они могут быть более подвержены помехам; 2,4 ГГц дают баланс дальности и устойчивости к помехам, но перегружены в городской среде", "Лучшую работу исключительно в городских условиях"], "c": 2, "e": "Большую дальность действия и лучшее проникновение через препятствия, но они могут быть более подвержены помехам; 2,4 ГГц дают баланс дальности и устойчивости к помехам, но перегружены в городской среде."}, {"chapterId": 15, "q": "Что такое SBUS?", "o": ["Аналоговый протокол, передающий каждый канал отдельным проводом", "Цифровой протокол, позволяющий быстро и надёжно передавать множество каналов управления по одному проводу; один из самых популярных", "Диапазон частот 5,8 ГГц для передачи видео", "Тип силового разъёма батареи"], "c": 1, "e": "Цифровой протокол, позволяющий быстро и надёжно передавать множество каналов управления по одному проводу; один из самых популярных."}, {"chapterId": 15, "q": "Что даёт функция «diversity» в приёмнике?", "o": ["Повышение надёжности и качества принимаемого сигнала за счёт двух антенн: приёмник выбирает наилучший из них или объединяет их", "Автоматическую смену частоты видеопередатчика в полёте", "Удвоение мощности передатчика", "Преобразование аналогового сигнала управления в цифровой"], "c": 0, "e": "Повышение надёжности и качества принимаемого сигнала за счёт двух антенн: приёмник выбирает наилучший из них или объединяет их."}, {"chapterId": 16, "q": "Чем камеры с CMOS-матрицей отличаются от камер с CCD-матрицей, по тексту книги?", "o": ["CCD новее и всегда обеспечивает лучшую картинку", "CMOS дают большее разрешение, гибкость настроек и низкую задержку, но могут искажать изображение; CCD стабильнее в сложном освещении, но уступают в разрешении — CMOS практически вытеснил CCD", "CMOS вообще не способен работать при слабом освещении", "Принципиальных различий между типами матриц нет"], "c": 1, "e": "CMOS дают большее разрешение, гибкость настроек и низкую задержку, но могут искажать изображение; CCD стабильнее в сложном освещении, но уступают в разрешении — CMOS практически вытеснил CCD."}, {"chapterId": 16, "q": "Какая из двух популярных матриц крупнее: 1/1,8 или 1/3 дюйма?", "o": ["1/1,8 дюйма — меньшее число формата означает больший физический размер сенсора", "1/3 дюйма — меньшее число означает меньший размер", "Матрицы одинаковы по физическому размеру", "Размер определяется производителем объектива"], "c": 0, "e": "1/1,8 дюйма — меньшее число формата означает больший физический размер сенсора."}, {"chapterId": 16, "q": "Чем формат PAL отличается от NTSC?", "o": ["NTSC даёт более высокое разрешение, PAL — выше частоту кадров", "Форматы несовместимы ни с какими современными камерами", "PAL: 720×576 при 25 кадрах в секунду — выше разрешение и больше вертикального пространства для телеметрии; NTSC: 720×480 при 30 кадрах в секунду — выше частота кадров", "PAL применяется только в тепловизионных камерах"], "c": 2, "e": "PAL: 720×576 при 25 кадрах в секунду — выше разрешение и больше вертикального пространства для телеметрии; NTSC: 720×480 при 30 кадрах в секунду — выше частота кадров."}, {"chapterId": 16, "q": "Что такое задержка (latency) камеры и как она различается у аналоговых и цифровых систем?", "o": ["Время автономной работы камеры от бортовой АКБ", "Время захвата, обработки и передачи изображения на видеопередатчик; у аналоговых камер она практически незаметна, у цифровых систем — выше", "Частота обновления экрана видеоочков", "Время между включением VTX и установлением связи"], "c": 1, "e": "Время захвата, обработки и передачи изображения на видеопередатчик; у аналоговых камер она практически незаметна, у цифровых систем — выше."}, {"chapterId": 17, "q": "Почему в FPV-дронах военного назначения в основном используются аналоговые видеопередатчики?", "o": ["Из-за существенно более высокого качества изображения, чем у цифровых", "Из-за встроенной системы шифрования видеопотока", "Из-за наличия у аналоговых систем встроенного GPS", "Из-за их дешевизны, низкой задержки и меньшего размера при той же или большей мощности"], "c": 3, "e": "Из-за их дешевизны, низкой задержки и меньшего размера при той же или большей мощности."}, {"chapterId": 17, "q": "Какая мощность видеопередатчика достаточна для полётов на 2–3 км и какая применяется для военных FPV на больших дистанциях?", "o": ["600–800 мВт; для военных FPV на больших дистанциях — от 1,5 Вт", "25–200 мВт; для военных — от 10 Вт", "До 25 мВт; для военных — до 10 мВт", "Мощность не влияет на дальность передачи"], "c": 0, "e": "600–800 мВт; для военных FPV на больших дистанциях — от 1,5 Вт."}, {"chapterId": 17, "q": "Какая частота наиболее распространена для FPV-видео и каковы её особенности?", "o": ["2,4 ГГц — специально предназначена для передачи видео", "3,3 ГГц — самая надёжная и легальная в большинстве стран", "5,8 ГГц — большая дальность, хорошее качество изображения, минимальная задержка, но сигнал хуже проходит через препятствия", "1,2/1,3 ГГц — разрешены к свободному применению повсеместно"], "c": 2, "e": "5,8 ГГц — большая дальность, хорошее качество изображения, минимальная задержка, но сигнал хуже проходит через препятствия."}, {"chapterId": 18, "q": "Что накладывает на видеопоток модуль OSD?", "o": ["Полётную информацию и телеметрию: уровень заряда батареи, напряжение, ток, GPS-координаты, высоту, время полёта, скорость, режим полёта и другие параметры", "Только частоту и мощность видеопередатчика", "Только текущее время полёта", "Ничего — OSD отвечает за прошивку полётного контроллера"], "c": 0, "e": "Полётную информацию и телеметрию: уровень заряда батареи, напряжение, ток, GPS-координаты, высоту, время полёта, скорость, режим полёта и другие параметры."}, {"chapterId": 18, "q": "Чем автономный зуммер отличается от активного?", "o": ["Автономный всегда громче активного в сто раз", "Автономный имеет собственный аккумулятор и активируется автоматически при потере питания или отсутствии сигнала от полётного контроллера; активный подключается к контроллеру и управляется им", "Активный питается от солнечной панели", "Принципиальных различий между типами зуммеров нет"], "c": 1, "e": "Автономный имеет собственный аккумулятор и активируется автоматически при потере питания или отсутствии сигнала от полётного контроллера; активный подключается к контроллеру и управляется им."}, {"chapterId": 19, "q": "Какова роль полётного контроллера в FPV-дроне?", "o": ["«Мозг» дрона: получает данные от датчиков (гироскоп, акселерометр, барометр, GPS), обрабатывает их и посылает сигналы на регуляторы оборотов (ESC)", "Преобразует аналоговый видеосигнал в цифровой", "Служит исключительно крепёжной площадкой для компонентов", "Измеряет температуру моторов и ограничивает тягу"], "c": 0, "e": "«Мозг» дрона: получает данные от датчиков (гироскоп, акселерометр, барометр, GPS), обрабатывает их и посылает сигналы на регуляторы оборотов (ESC)."}, {"chapterId": 19, "q": "Какой форм-фактор полётного контроллера наиболее распространён в практике применения FPV-дронов в военных целях?", "o": ["20×20 мм", "30,5×30,5 мм", "26×26 мм", "50×50 мм"], "c": 1, "e": "30,5×30,5 мм."}, {"chapterId": 19, "q": "Какие прошивки для полётных контроллеров упомянуты в книге и какая из них самая популярная?", "o": ["Только KISS, поскольку она закрытая и самая быстрая", "Android и iOS — операционные системы полётных контроллеров", "Betaflight, iNav, Emuflight, ArduPilot, KISS; наибольшую популярность получила Betaflight — простая в освоении прошивка с открытым исходным кодом", "BLHeli и BLHeli_32 — основные прошивки полётного контроллера"], "c": 2, "e": "Betaflight, iNav, Emuflight, ArduPilot, KISS; наибольшую популярность получила Betaflight — простая в освоении прошивка с открытым исходным кодом."}];
+var GLOSSARY = [{"term": "Беспилотный летательный аппарат (БПЛА, БЛА, UAV, unmanned aerial vehicle)", "definition": "Воздушное судно, управляемое пилотом на расстоянии (без физического присутствия на борту). В разговорной форме часто используются синонимы: дрон, беспилотник.", "sec": "1. Основные понятия и определения"}, {"term": "БПЛА самолётного типа", "definition": "Летает благодаря подъёмной силе, создаваемой крыльями, которые, обтекая воздух, заставляют его двигаться быстрее сверху и медленнее снизу. Это различие в скорости создаёт разницу давления: большее давление снизу толкает крыло вверх, поднимая самолёт.", "sec": "1. Основные понятия и определения"}, {"term": "Роторный БПЛА (например, квадрокоптер)", "definition": "Летает за счёт направленной тяги, создаваемой вращающимися винтами (роторами).", "sec": "1. Основные понятия и определения"}, {"term": "Тяга", "definition": "Сила, создаваемая пропеллерами, которая толкает дрон вверх и позволяет ему летать.", "sec": "1. Основные понятия и определения"}, {"term": "Квадрокоптер", "definition": "Беспилотный летательный аппарат (от слов «quad» — четыре и «copter» — вертолёт), который поднимается в воздух и летает с помощью четырёх винтов. Помимо квадрокоптеров, широкое распространение получили гексакоптеры (hexacopters) и октокоптеры (octocopters) — роторные БПЛА, силовые установки которых имеют по шесть и восемь моторов и пропеллеров соответственно.", "sec": "1. Основные понятия и определения"}, {"term": "Коммерческие дроны", "definition": "Беспилотные летательные аппараты, серийно производимые крупными компаниями, широко представленные на мировом рынке и изначально не разработанные для военных применений.", "sec": "1. Основные понятия и определения"}, {"term": "FPV-дрон (first person view — вид от первого лица)", "definition": "Беспилотный летательный аппарат, оснащённый камерой, передающей видео в реальном времени на очки, шлем или монитор, что позволяет пилоту управлять дроном, видя изображение от первого лица.", "sec": "1. Основные понятия и определения"}, {"term": "Полезная нагрузка", "definition": "Всё, что БПЛА переносит помимо собственных компонентов для выполнения определённой задачи.", "sec": "1. Основные понятия и определения"}, {"term": "Радиопрозрачность материала", "definition": "Его способность пропускать радиоволны с минимальными потерями.", "sec": "1. Основные понятия и определения"}, {"term": "Телеметрия", "definition": "Процесс автоматического сбора и передачи данных о состоянии и работе дрона на расстояние оператору или на наземную станцию.", "sec": "1. Основные понятия и определения"}, {"term": "RSSI (received signal strength indicator)", "definition": "Индикатор уровня принимаемого сигнала, который отражает его мощность. Единица измерения — дБм, значения отрицательные, убывающие по мере ослабления сигнала (предел 130 дБм).", "sec": "1. Основные понятия и определения"}, {"term": "LQ / LQI (link quality indicator)", "definition": "Индикатор качества связи, который характеризует целостность принимаемых данных и является определяющим показателем стабильности соединения. Измеряется в процентах: 100 % — полная передача пакетов данных, 0 % — её отсутствие.", "sec": "1. Основные понятия и определения"}, {"term": "Протоколы связи (UART, I2C, PPM, SBUS, CRSF и др.)", "definition": "Набор правил и стандартов, которые позволяют различным компонентам дрона и внешним устройствам (пульту управления, смартфону, компьютеру) обмениваться данными и эффективно взаимодействовать.", "sec": "1. Основные понятия и определения"}, {"sec": "1. Основные понятия и определения", "term": "Классификация БПЛА по конструкции", "definition": "Аэростатические; реактивные; БПЛА самолётного типа (с фиксированным крылом); БПЛА вертолётного типа (однороторные); мультикоптерные (мультироторные); гибридные (конвертопланы)."}, {"term": "Аналоговая радиосвязь", "definition": "Исходный сигнал передаётся по радиоканалу в виде непрерывного изменения радиоволны; это достигается с помощью модуляции, при которой изменяется одна из характеристик несущей радиоволны (амплитуда, частота или фаза) в соответствии с изменениями аналогового сигнала.", "sec": "2. Система обмена данными между оператором и дроном"}, {"term": "Цифровая радиосвязь", "definition": "Аналоговый сигнал сначала преобразуется в цифровой формат (последовательность битов — нулей и единиц) с помощью аналого-цифрового преобразователя, затем цифровой сигнал модулирует несущую радиоволну.", "sec": "2. Система обмена данными между оператором и дроном"}, {"term": "Дифракция", "definition": "Огибание волнами препятствий или их распространение сквозь отверстия, размеры которых сопоставимы с длиной волны.", "sec": "2. Система обмена данными между оператором и дроном"}, {"term": "Прямая видимость (радиогоризонт)", "definition": "Условие, при котором достигаются наилучшие показатели связи; требует возвышенного положения антенн приёмника и передатчика и учёта перепада высот между антеннами оператора и местом работы БПЛА.", "sec": "2. Система обмена данными между оператором и дроном"}, {"term": "Throttle / газ", "definition": "Перемещение квадрокоптера вверх-вниз за счёт изменения тяги всех пропеллеров одновременно посредством регулировки их скорости вращения.", "sec": "3. Принцип работы квадрокоптера"}, {"term": "Pitch / тангаж", "definition": "Движение вперёд-назад: увеличение скорости вращения задних пропеллеров и одновременное уменьшение скорости передних либо наоборот.", "sec": "3. Принцип работы квадрокоптера"}, {"term": "Roll / крен", "definition": "Перемещение влево-вправо: увеличение скорости вращения пропеллеров с одной стороны и уменьшение с другой.", "sec": "3. Принцип работы квадрокоптера"}, {"term": "Yaw / рыскание", "definition": "Вращение вокруг вертикальной оси (повороты) за счёт изменения разницы в тяге между пропеллерами, вращающимися в противоположных направлениях.", "sec": "3. Принцип работы квадрокоптера"}, {"term": "Рама квадрокоптера", "definition": "Основа, к которой крепятся все остальные компоненты: моторы, полётный контроллер, аккумуляторная батарея, камера и т. д. Первостепенные требования — максимальная прочность и минимальный вес.", "sec": "4. Конструкция FPV-дронов"}, {"term": "Обозначение размера рамы в дюймах", "definition": "Значение в дюймах (1 дюйм = 2,54 см) определяет максимальные размеры пропеллеров, которые могут быть установлены. Размер самой рамы, обычно измеряемый в миллиметрах, — диагональное расстояние между центрами крепления моторов, то есть между осями двигателей.", "sec": "4. Конструкция FPV-дронов"}, {"term": "Пропеллеры квадрокоптера", "definition": "Вращающиеся лопасти, которые создают подъёмную силу и тягу, позволяя дрону взлетать, удерживаться в воздухе, двигаться и маневрировать.", "sec": "5. Пропеллеры"}, {"term": "Шаг пропеллера", "definition": "Расстояние, измеряемое в дюймах, которое пропеллер теоретически проходит за один оборот. Влияет на подъёмную силу и скорость полёта.", "sec": "5. Пропеллеры"}, {"sec": "5. Пропеллеры", "term": "Маркировка пропеллеров", "definition": "«5×3,5×3» — диаметр 5 дюймов, шаг 3,5 дюйма, 3 лопасти. «7040-3» — 70: диаметр в дюймах × 10; 40: шаг × 10; 3 — число лопастей (без цифры — обычно 2). Буква «R» (например, 7040R) — вращение по часовой стрелке."}, {"sec": "5. Пропеллеры", "term": "Типы лопастей", "definition": "N (Normal) — заострённые концы: ниже тяга, экономичнее; BN (Bullnose) — закруглённые: больше площадь и тяга; HBN (Hybrid Bullnose) — компромисс N и BN; S (Scimitar) — серповидная форма; F (Folding) — складная конструкция."}, {"term": "Двигатель (мотор) для квадрокоптера", "definition": "Электротехническое устройство, преобразующее электрическую энергию в механическую энергию вращения, которая, в свою очередь, приводит в движение пропеллер.", "sec": "6. Двигатели"}, {"term": "kV (рейтинг мотора)", "definition": "Характеристика, указывающая, что двигатель будет вращаться со скоростью, равной значению kV оборотов в минуту (RPM) на каждый вольт приложенного напряжения без нагрузки. Чем выше значение kV, тем больше оборотов выдаёт мотор при одинаковом напряжении.", "sec": "6. Двигатели"}, {"term": "Маркировка «12N14P»", "definition": "«12» — 12 катушек с медной проволокой в статоре (неподвижной части), создающих электромагнитное поле; «14P» — 14 магнитов в роторе (вращающейся части).", "sec": "6. Двигатели"}, {"term": "Электронный регулятор скорости (ESC, electronic speed controller)", "definition": "Получая команды от полётного контроллера, обеспечивает точное и эффективное управление вращением электромоторов; преобразует энергию аккумулятора и регулирует мощность, подаваемую на каждый двигатель, а также защищает моторы и аккумулятор от перегрузок и повреждений.", "sec": "7. Электронные регуляторы скорости (ESC)"}, {"sec": "7. Электронные регуляторы скорости (ESC)", "term": "Протоколы управления двигателем", "definition": "PWM — широтно-импульсная модуляция, стандартный метод регулирования мощности; OneShot125 — пакет ≈250 мкс, OneShot42 — ≈84 мкс; MultiShot — 25 мкс; DShot150/300/600/1200 — 107/53/27/13 мкс: цифровой протокол, устойчив к помехам, со встроенной проверкой ошибок; BLHeli_S и BLHeli_32 — прошивки регуляторов."}, {"term": "BEC / UBEC (universal battery eliminator circuit — универсальная схема элиминатора батареи)", "definition": "Электронная схема, предназначенная для преобразования напряжения аккумулятора в более низкое, необходимое для питания различной электроники. Используется, когда встроенного в полётный контроллер BEC недостаточно или он отсутствует.", "sec": "8. BEC"}, {"term": "Аккумуляторная батарея (АКБ)", "definition": "Источник питания, обеспечивающий работу всех компонентов дрона (двигатели, контроллер полёта, камера, датчики и другая электроника), необходимых для функционирования беспилотного летательного аппарата. В FPV-дронах, как правило, используются литий-полимерные (LiPo) аккумуляторы.", "sec": "9. Аккумуляторная батарея"}, {"term": "Номинальное напряжение элемента", "definition": "Условная постоянная величина 3,7 В, используемая для расчётов. Фактическое напряжение зависит от заряда: 4,2 В — полный заряд, 3 В — полный разряд.", "sec": "9. Аккумуляторная батарея"}, {"term": "Обозначение «S» (series)", "definition": "Последовательное соединение элементов: напряжение батареи равно сумме напряжений каждого элемента, цифра перед «S» означает количество «банок» в батарее.", "sec": "9. Аккумуляторная батарея"}, {"term": "Обозначение «P» (parallel)", "definition": "Параллельное соединение: сила тока батареи равна сумме силы тока каждого элемента.", "sec": "9. Аккумуляторная батарея"}, {"term": "Ёмкость аккумулятора", "definition": "Количество энергии, которое он способен запасать; измеряется в ампер-часах (Ач, Ah) или в миллиампер-часах (мАч, mAh) для меньших аккумуляторов (1 Ah = 1000 mAh).", "sec": "9. Аккумуляторная батарея"}, {"term": "C-рейтинг (C-rate)", "definition": "Параметр, характеризующий максимальный безопасный ток, который аккумуляторная батарея может отдать без перегрева или повреждения; выражается в единицах «C». Для определения максимального разрядного тока значение «C» умножают на номинальную ёмкость в ампер-часах.", "sec": "9. Аккумуляторная батарея"}, {"sec": "9. Аккумуляторная батарея", "term": "Пример разметки АКБ «6S1P 10000mAh 22.2V 70C/140C»", "definition": "6 банок последовательно (6S), одна такая группа (1P); ёмкость 10 000 мАч (10 Ач); номинальное напряжение 22,2 В (6 × 3,7 В); постоянный максимальный ток разряда — 70C, кратковременный — 140C."}, {"sec": "9. Аккумуляторная батарея", "term": "Силовые разъёмы АКБ", "definition": "XT30 — малогабаритные дроны; XT60 — самый популярный, стандартный и широкодоступный; XT90 — дроны среднего размера с высокими токами. Разъём балансировки JST-XH — подключение балансировочного порта LiPo к зарядному устройству и контроль напряжения каждого элемента."}, {"term": "Зарядное устройство (ЗУ)", "definition": "Устройство, предназначенное для подачи электрической энергии в аккумуляторную батарею или аккумулятор, чтобы восстановить его заряд.", "sec": "10. Зарядное устройство"}, {"term": "Заряд током 1C", "definition": "Ток заряда численно равен ёмкости АКБ в ампер-часах: при ёмкости 3,5 Ач ток 1C составит 3,5 А, а 2C — 7 А.", "sec": "10. Зарядное устройство"}, {"term": "Внутреннее сопротивление аккумулятора", "definition": "Параметр износа, измеряемый в миллиомах (мОм) на полностью заряженном аккумуляторе. Высокое сопротивление означает, что аккумулятор отдаёт меньше тока и больше энергии теряется в виде тепла. Ориентиры на ячейку: 0–6 мОм — отличное состояние; 6–12 мОм — нормальное, приемлемое; 12–20 мОм — ячейка приближается к концу службы; свыше 20 мОм — рекомендуется рассмотреть замену батареи.", "sec": "10. Зарядное устройство"}, {"term": "Оптимальное напряжение хранения литий-полимерной АКБ", "definition": "Около 3,8 В на ячейку; оптимальный уровень заряда для хранения — примерно 30–50 %.", "sec": "10. Зарядное устройство"}, {"term": "Приёмник радиоуправления (RX, receiver)", "definition": "Электронное устройство, которое принимает сигналы от передатчика (аппаратуры управления) и преобразует их в понятные для полётного контроллера дрона команды.", "sec": "11. Приёмник радиоуправления"}, {"term": "PWM (pulse width modulation)", "definition": "Устаревший протокол, который передаёт каждый канал управления отдельным проводом.", "sec": "11. Приёмник радиоуправления"}, {"term": "PPM (pulse position modulation)", "definition": "Аналоговый протокол, который передаёт все каналы управления по одному проводу; менее эффективен, чем цифровые протоколы.", "sec": "11. Приёмник радиоуправления"}, {"term": "PCM (pulse code modulation)", "definition": "Цифровой протокол, который является более надёжным и устойчивым к помехам по сравнению с PPM и PWM; требует дополнительного преобразования сигнала, поэтому оборудование дороже.", "sec": "11. Приёмник радиоуправления"}, {"term": "SBUS (serial bus)", "definition": "Цифровой протокол, позволяющий передавать множество каналов по одному проводу быстро и надёжно; один из самых популярных.", "sec": "11. Приёмник радиоуправления"}, {"term": "IBUS", "definition": "Похож на SBUS, используется в основном с аппаратурой FlySky.", "sec": "11. Приёмник радиоуправления"}, {"term": "Функция «diversity»", "definition": "Метод повышения надёжности и качества принимаемого сигнала за счёт использования двух антенн: каждая принимает сигнал немного по-разному, что позволяет приёмнику выбирать наилучший или объединять их.", "sec": "11. Приёмник радиоуправления"}, {"term": "Функция «Dual-Band»", "definition": "Наличие в приёмнике нескольких антенн различной длины, что обеспечивает эффективную одновременную работу на разных частотах (например, 2,4 ГГц и 915 МГц).", "sec": "11. Приёмник радиоуправления"}, {"term": "CCD-матрица", "definition": "Более старый тип сенсора: обеспечивает более качественное изображение в сложных условиях освещения и стабильную производительность, меньше искажений, но уступает в разрешении и детализации современным CMOS-камерам.", "sec": "12. Камера"}, {"term": "CMOS-матрица", "definition": "Более распространённый тип сенсора: большее разрешение, гибкость в настройках и низкая задержка, однако возможны искажения изображения и переменная производительность в зависимости от цены.", "sec": "12. Камера"}, {"term": "Объектив M12", "definition": "Более крупный и тяжёлый объектив диаметром 12 мм, вкручивается в корпус камеры; пропускает больше света, чем M8.", "sec": "12. Камера"}, {"term": "Объектив M8", "definition": "Объектив диаметром 8 мм, используется для компактности и лёгкости; обычно применяется в камерах Micro и Nano.", "sec": "12. Камера"}, {"term": "TVL (TV Lines, ТВ-линии)", "definition": "Показатель разрешения аналоговой камеры: сколько чередующихся чёрных и белых линий камера может различить на изображении (количество линий, помещающихся по высоте экрана). Чем больше TVL, тем детализированнее изображение; производители часто завышают эти цифры.", "sec": "12. Камера"}, {"term": "Поле зрения (FOV — field of view)", "definition": "Зависит от фокусного расстояния объектива и размера матрицы: более короткое фокусное расстояние и больший размер матрицы дают более широкий FOV.", "sec": "12. Камера"}, {"term": "PAL", "definition": "Формат аналогового видеосигнала: разрешение 720×576 при 25 кадрах в секунду; распространён в Европе, Австралии и некоторых частях Африки и Азии. Даёт несколько более высокое разрешение и больше вертикального пространства для элементов телеметрии.", "sec": "12. Камера"}, {"term": "NTSC", "definition": "Формат аналогового видеосигнала: разрешение 720×480 при 30 кадрах в секунду; используется в основном в Северной Америке и Японии. Обеспечивает более высокую частоту кадров.", "sec": "12. Камера"}, {"term": "WDR (wide dynamic range, широкий динамический диапазон)", "definition": "Способность камеры передавать качество изображения в экстремальных условиях освещения, когда в одном кадре присутствуют и яркие, и тёмные области.", "sec": "12. Камера"}, {"term": "Светочувствительность (Lux)", "definition": "Показатель в технических характеристиках камеры: чем ниже значение, тем лучше камера «видит» в темноте.", "sec": "12. Камера"}, {"term": "Задержка (latency)", "definition": "Время, необходимое камере для захвата, обработки и передачи изображения на видеопередатчик; обычно измеряется в миллисекундах (мс). Более низкая задержка — более быстрое отображение изображения.", "sec": "12. Камера"}, {"term": "Видеопередатчик (VTX, video transmitter)", "definition": "Компонент, который отвечает за передачу видеосигнала с камеры дрона на FPV-очки/шлем или монитор в режиме реального времени.", "sec": "13. Видеопередатчик (VTX)"}, {"term": "Канал видеопередатчика", "definition": "Относят к разным частотам, в которых передаётся видеосигнал (например, в диапазоне 5,8 ГГц может быть 40 каналов); между соседними каналами выдерживается частотный интервал (например, 20 МГц) для избежания помех при работе разных дронов в одном диапазоне.", "sec": "13. Видеопередатчик (VTX)"}, {"term": "OSD (on-screen display)", "definition": "Модуль, система которого накладывает полётную информацию и телеметрию на видеопоток, передаваемый с камеры дрона, позволяя пилоту в реальном времени видеть уровень заряда батареи, напряжение, ток, GPS-координаты, высоту, режим полёта, уровень сигнала управления, время полёта, скорость и другие параметры.", "sec": "14. OSD и зуммер"}, {"term": "Зуммер (buzzer, beeper)", "definition": "Небольшое устройство, издающее громкий писк; используется для поиска потерянного дрона, предупреждения о низком заряде батареи или других проблемах, а также для подтверждения действий.", "sec": "14. OSD и зуммер"}, {"term": "Активные зуммеры", "definition": "Требуют подключения к контроллеру полёта и управляются им.", "sec": "14. OSD и зуммер"}, {"term": "Автономные зуммеры", "definition": "Имеют собственный аккумулятор и активируются автоматически при потере питания или отсутствии сигнала от контроллера полёта в течение определённого времени.", "sec": "14. OSD и зуммер"}, {"term": "Полётный контроллер (FC, flight controller, контроллер полёта)", "definition": "Электронный модуль, отвечающий за управление и стабилизацию дрона в полёте: получает данные от датчиков (гироскоп, акселерометр, барометр, GPS), обрабатывает их и посылает сигналы на регуляторы оборотов (ESC), которые управляют двигателями. Простыми словами — «мозг» дрона.", "sec": "15. Полётный контроллер"}, {"term": "«Башня» / «стек»", "definition": "Набор полётного контроллера в сборе с необходимыми для сборки деталями (ESC, конденсатор, демпфирующие шайбы, провода с коннекторами и др.).", "sec": "15. Полётный контроллер"}, {"term": "Форм-фактор полётного контроллера", "definition": "Стандартизированный размер платы, определяемый расстоянием между крепёжными отверстиями; в военном применении FPV-дронов наиболее распространён 30,5×30,5 мм, встречаются также 26×26 и 20×20 мм.", "sec": "15. Полётный контроллер"}, {"term": "Гироскоп", "definition": "Датчик, который измеряет угловую скорость, то есть скорость вращения дрона вокруг своих осей; ключевой элемент системы стабилизации полёта.", "sec": "15. Полётный контроллер"}, {"term": "Акселерометр", "definition": "Датчик в полётном контроллере, служащий для определения ориентации дрона в пространстве (угла наклона) и обнаружения ударов; информация важна для стабилизации полёта и автоматического выравнивания.", "sec": "15. Полётный контроллер"}, {"term": "Конденсатор (capacitor)", "definition": "Элемент, который сглаживает скачки напряжения и фильтрует электрический шум, обеспечивая стабильное и чистое питание всех компонентов и защищая их от повреждений.", "sec": "15. Полётный контроллер"}, {"sec": "15. Полётный контроллер", "term": "Прошивки полётных контроллеров", "definition": "Betaflight, iNav, Emuflight, ArduPilot, KISS. Betaflight — самая популярная: простая в освоении, с открытым исходным кодом; настройка через Betaflight Configurator на ПК или приложение SpeedyBee на смартфоне."}];
+var LETTERS = ['А','Б','В','Г'];
+var PROGRESS_KEY = 'koval_progress_v1';
+
+var ICON_DOC = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="15" y1="13" x2="9" y2="13"/><line x1="15" y1="17" x2="9" y2="17"/></svg>';
+var ICON_CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+var ICON_BACK = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+var ICON_FS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3m13 5h3a2 2 0 0 0 2-2v-3"/></svg>';
+var ICON_SEARCH = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>';
+var ICON_CLIP = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 13l2 2 4-4"/></svg>';
+var CH_ICONS = {
+  drone: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M10.6 10.6 7 7M13.4 10.6 17 7M10.6 13.4 7 17M13.4 13.4 17 17"/><circle cx="5.7" cy="5.7" r="2.3"/><circle cx="18.3" cy="5.7" r="2.3"/><circle cx="5.7" cy="18.3" r="2.3"/><circle cx="18.3" cy="18.3" r="2.3"/></svg>',
+  book: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h14v13H6.5A2.5 2.5 0 0 0 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v4H6.5A2.5 2.5 0 0 1 4 19.5z"/><path d="M8.5 8.5h7M8.5 11.5h5"/></svg>',
+  tree: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2.5" width="7" height="4.5" rx="1.2"/><rect x="2.5" y="17" width="7" height="4.5" rx="1.2"/><rect x="14.5" y="17" width="7" height="4.5" rx="1.2"/><path d="M12 7v5M12 12H6v5M12 12h6v5"/></svg>',
+  wifi: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 9.5a13.4 13.4 0 0 1 18.4 0"/><path d="M6 12.8a8.8 8.8 0 0 1 12 0"/><path d="M9.3 16a4.3 4.3 0 0 1 5.4 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  spin: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M18.4 2.6v4h4"/></svg>',
+  xframe: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/><rect x="9.2" y="9.2" width="5.6" height="5.6" rx="1.4"/><circle cx="5.5" cy="5.5" r="1.6"/><circle cx="18.5" cy="5.5" r="1.6"/><circle cx="5.5" cy="18.5" r="1.6"/><circle cx="18.5" cy="18.5" r="1.6"/></svg>',
+  frame: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M3.5 12h17M12 3.5v17"/><circle cx="12" cy="12" r="1.7"/></svg>',
+  prop: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.8"/><ellipse cx="17.6" cy="8.4" rx="4.7" ry="1.9" transform="rotate(-40 17.6 8.4)"/><ellipse cx="6.4" cy="15.6" rx="4.7" ry="1.9" transform="rotate(-40 6.4 15.6)"/></svg>',
+  gear: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v2.7M12 18.8v2.7M2.5 12h2.7M18.8 12h2.7M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>',
+  chip: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M9.5 6V3.5M14.5 6V3.5M9.5 20.5V18M14.5 20.5V18M6 9.5H3.5M6 14.5H3.5M20.5 9.5H18M20.5 14.5H18"/></svg>',
+  bec: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M13.2 7.5 9.5 12.5h3.4l-1.1 4 3.9-5h-3.4z"/></svg>',
+  battery: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7.5" width="16" height="9" rx="2"/><path d="M21.5 10.5v3"/><path d="M6.5 7.5v9M10.5 7.5v9M14.5 7.5v9"/></svg>',
+  charge: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12.9 6.8 9.3 12.6h3.5l-1.2 4.6 3.9-5.8h-3.5z"/></svg>',
+  shield: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7 2.8v5.2c0 4.6-3 7.7-7 9.2-4-1.5-7-4.6-7-9.2V5.6z"/><path d="M12 7.8v4.4"/><circle cx="12" cy="15.3" r="0.5" fill="currentColor" stroke="none"/></svg>',
+  radio: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9.5" width="18" height="10" rx="2"/><path d="M6.5 9.5L17 4"/><circle cx="7.6" cy="14.5" r="2.1"/><path d="M13.5 13h5M13.5 16.5h5"/></svg>',
+  camera: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="12.5" height="10" rx="2"/><path d="M15 11l6-2.6v7.2L15 13z"/><circle cx="8.7" cy="12" r="2.4"/></svg>',
+  antenna: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13.5v7.5"/><circle cx="12" cy="11.5" r="1.6"/><path d="M8.6 8.3a4.8 4.8 0 0 1 6.8 0"/><path d="M6.3 6a8.1 8.1 0 0 1 11.4 0"/></svg>',
+  screen: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="14" rx="2"/><path d="M6 14.5c2-1.4 4-1.4 6 0s4 1.4 6 0"/><path d="M6 8.5h4.5M6 11.2h3"/></svg>',
+  cpu: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.6"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx="0.7"/><path d="M9 7V4M12 7V4M15 7V4M9 20v-3M12 20v-3M15 20v-3M7 9H4M7 12H4M7 15H4M20 9h-3M20 12h-3M20 15h-3"/></svg>'
+};
+var CHAPTER_ICON_IDS = {1:'drone',2:'book',3:'tree',4:'wifi',5:'spin',6:'xframe',7:'frame',8:'prop',9:'gear',10:'chip',11:'bec',12:'battery',13:'charge',14:'shield',15:'radio',16:'camera',17:'antenna',18:'screen',19:'cpu'};
+function chapterIcon(id){ return CH_ICONS[CHAPTER_ICON_IDS[id]] || ICON_DOC; }
+
+/* ---------- прогресс ---------- */
+function normalize(p){
+  p = p || {};
+  return { chapters: p.chapters || {}, exams: p.exams || { best: null, count: 0 } };
+}
+function loadProgress(){
+  try{
+    var p = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+    if(p && typeof p === 'object') return normalize(p);
+  }catch(e){}
+  return normalize(null);
+}
+var progress = loadProgress();
+function saveProgress(){ localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); }
+
+/* ---------- утилиты ---------- */
+var app = document.getElementById('app');
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function qIdxByChapter(id){
+  var out = [];
+  QUESTIONS.forEach(function(q,i){ if(q.chapterId === id) out.push(i); });
+  return out;
+}
+function plural(n,a,b,c){
+  var m = n % 100, d = n % 10;
+  if(m >= 11 && m <= 14) return c;
+  if(d === 1) return a;
+  if(d >= 2 && d <= 4) return b;
+  return c;
+}
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function fmtTime(ms){
+  var s = Math.max(0, Math.ceil(ms / 1000));
+  var m = Math.floor(s / 60);
+  s = s % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+function verdict(pct){
+  if(pct >= 90) return 'Отлично!';
+  if(pct >= 70) return 'Хорошо.';
+  if(pct >= 50) return 'Удовлетворительно.';
+  return 'Стоит повторить материал.';
+}
+function resClass(pct){
+  if(pct >= 90) return 'good';
+  if(pct >= 50) return 'mid';
+  return 'bad';
+}
+
+/* ---------- состояние ---------- */
+var tab = 'kb';
+var kbChapter = null;
+var kbChecklist = false;
+var testsView = 'menu';
+var dictQuery = '';
+var test = null;
+var timerId = null;
+
+function render(animate){
+  if(timerId){ clearInterval(timerId); timerId = null; }
+  var fresh = !!animate;
+  if(test) renderTest(fresh);
+  else if(tab === 'kb') renderKB(fresh);
+  else if(tab === 'tests') renderTests(fresh);
+  else renderDict(fresh);
+}
+function showTab(t){
+  tab = t;
+  if(t === 'kb'){ kbChapter = null; kbChecklist = false; }
+  if(t === 'tests') testsView = 'menu';
+  test = null;
+  render(true);
+}
+
+/* ---------- тесты: логика ---------- */
+function startTest(mode, chapterId){
+  var ids;
+  if(mode === 'train'){
+    ids = qIdxByChapter(chapterId);
+  } else {
+    var all = QUESTIONS.map(function(q,i){ return i; });
+    ids = shuffle(all).slice(0, Math.min(20, all.length));
+  }
+  test = {
+    mode: mode,
+    chapterId: chapterId || null,
+    ids: ids,
+    idx: 0,
+    answers: ids.map(function(){ return null; }),
+    done: false,
+    finishedAt: null,
+    endAt: mode === 'exam' ? Date.now() + 20 * 60 * 1000 : null
+  };
+  testsView = 'menu';
+  render(true);
+}
+function exitTest(){
+  if(timerId){ clearInterval(timerId); timerId = null; }
+  test = null;
+  render(true);
+}
+function answer(i){
+  if(!test || test.done) return;
+  if(test.mode === 'train' && test.answers[test.idx] !== null) return;
+  test.answers[test.idx] = i;
+  render(false);
+}
+function nextQuestion(){
+  if(!test) return;
+  if(test.idx < test.ids.length - 1){ test.idx++; render(true); }
+  else finishTest(false);
+}
+function finishTest(auto){
+  if(!test || test.done) return;
+  if(timerId){ clearInterval(timerId); timerId = null; }
+  test.done = true;
+  test.finishedAt = auto ? 'time' : 'manual';
+  var correct = 0;
+  test.ids.forEach(function(id,i){ if(test.answers[i] === QUESTIONS[id].c) correct++; });
+  test.score = correct;
+  test.total = test.ids.length;
+  var pct = Math.round(correct / test.total * 100);
+  test.pct = pct;
+  if(test.mode === 'train'){
+    var ch = progress.chapters[test.chapterId];
+    if(!ch || pct > ch.pct) progress.chapters[test.chapterId] = { pct: pct, date: new Date().toISOString() };
+  } else {
+    progress.exams.count = (progress.exams.count || 0) + 1;
+    progress.exams.best = progress.exams.best === null ? pct : Math.max(progress.exams.best, pct);
+    progress.exams.last = { pct: pct, date: new Date().toISOString() };
+  }
+  saveProgress();
+  render(true);
+}
+function tickTimer(){
+  if(!test || test.done || test.mode !== 'exam') return;
+  var left = test.endAt - Date.now();
+  var el = document.getElementById('timer');
+  if(el){
+    el.textContent = fmtTime(left);
+    el.className = 'timer' + (left < 120000 ? ' low' : '');
+  }
+  if(left <= 0) finishTest(true);
+}
+
+/* ---------- полный экран ---------- */
+function toggleFullscreen(){
+  try{
+    var cur = document.fullscreenElement || document.webkitFullscreenElement;
+    if(cur){
+      var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if(ex) ex.call(document);
+    } else {
+      var root = document.documentElement;
+      var req = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+      if(req) req.call(root);
+    }
+  }catch(e){}
+}
+function updateFsBtn(){
+  var root = document.documentElement;
+  var supported = !!(root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen);
+  var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  var btns = document.querySelectorAll('.fs-btn');
+  for(var i = 0; i < btns.length; i++){
+    if(!supported) btns[i].style.display = 'none';
+    btns[i].classList.toggle('on', on);
+  }
+}
+document.addEventListener('fullscreenchange', updateFsBtn);
+document.addEventListener('webkitfullscreenchange', updateFsBtn);
+
+/* ---------- события ---------- */
+document.getElementById('app').addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]');
+  if(!el) return;
+  switch(el.dataset.act){
+    case 'open-chapter': kbChapter = +el.dataset.id; kbChecklist = false; render(true); break;
+    case 'kb-home': kbChapter = null; kbChecklist = false; render(true); break;
+    case 'toggle-fs': toggleFullscreen(); break;
+    case 'train-select': testsView = 'train-select'; render(true); break;
+    case 'start-train': startTest('train', +el.dataset.id); break;
+    case 'start-exam': startTest('exam'); break;
+    case 'answer': answer(+el.dataset.i); break;
+    case 'next': nextQuestion(); break;
+    case 'prev': if(test && !test.done){ test.idx = Math.max(0, test.idx - 1); render(true); } break;
+    case 'finish': finishTest(false); break;
+    case 'exit-test': exitTest(); break;
+    case 'retry': startTest(test.mode, test.chapterId); break;
+    case 'tests-home': test = null; testsView = 'menu'; render(true); break;
+    case 'kb-go': test = null; tab = 'kb'; kbChapter = null; render(true); break;
+    case 'toggle-term': el.closest('.gitem').classList.toggle('open'); break;
+    case 'open-checklist': kbChecklist = true; render(true); break;
+    case 'toggle-check': toggleCheck(el); break;
+    case 'reset-checklist':
+      saveChecklist(CHECK_ITEMS.map(function(){ return false; }));
+      render(true);
+      break;
+    case 'show-term': showTerm(+el.dataset.gi); break;
+    case 'reset-progress':
+      if(confirm('Сбросить весь прогресс (тренировки и лучший экзамен)?')){
+        progress = normalize(null); saveProgress(); render(true);
+      }
+      break;
+  }
+});
+['kb','tests','dict'].forEach(function(t){
+  document.getElementById('tab-' + t).addEventListener('click', function(){ showTab(t); });
+});
+document.getElementById('sheet-backdrop').addEventListener('click', closeSheet);
+document.getElementById('sheet-close').addEventListener('click', closeSheet);
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSheet(); });
+
+/* ---------- рендер: база знаний ---------- */
+function chapterRow(ch, act){
+  var n = qIdxByChapter(ch.id).length;
+  var p = progress.chapters[ch.id];
+  var meta = n ? n + ' ' + plural(n,'вопрос','вопроса','вопросов') : 'нет вопросов';
+  var badge = p ? '<span class="badge ok">' + p.pct + '%</span>' : '';
+  return '<div class="card tappable"><div class="row" data-act="' + act + '" data-id="' + ch.id + '">' +
+    '<div class="row-ico">' + chapterIcon(ch.id) + '</div>' +
+    '<div class="row-main"><div class="row-title">' + esc(ch.title) + badge + '</div>' +
+    '<div class="row-sub">' + meta + '</div></div>' +
+    ICON_CHEV + '</div></div>';
+}
+function renderKB(anim){
+  var html = '';
+  if(kbChecklist){
+    html = checklistView();
+  } else if(kbChapter !== null){
+    var ch = CHAPTERS.filter(function(c){ return c.id === kbChapter; })[0];
+    var n = qIdxByChapter(ch.id).length;
+    var p = progress.chapters[ch.id];
+    html += '<button class="backlink" data-act="kb-home">' + ICON_BACK + ' Все главы</button>';
+    html += '<div class="card"><div class="content">' + decorateContent(ch.content) + '</div></div>';
+    if(p) html += '<div style="margin:2px 0 10px"><span class="pill">Лучший результат тренировки: ' + p.pct + '%</span></div>';
+    html += '<button class="btn" data-act="start-train" data-id="' + ch.id + '"' + (n ? '' : ' disabled') + '>' +
+      'Пройти тест по главе' + (n ? '' : ' (нет вопросов)') + '</button>';
+  } else {
+    html += '<div class="kbhead"><h1 class="big-title">База знаний</h1><button class="fs-btn" data-act="toggle-fs" aria-label="Во весь экран">' + ICON_FS + '</button></div>';
+    html += '<div class="sub">Курс подготовки операторов БПЛА · ' + CHAPTERS.length + ' глав</div>';
+    html += progressRingCard();
+    html += CHAPTERS.map(function(c){ return chapterRow(c, 'open-chapter'); }).join('');
+    html += '<div class="card tappable" style="margin-top:16px"><div class="row" data-act="open-checklist">' +
+      '<div class="row-ico" style="color:var(--ok)">' + ICON_CLIP + '</div>' +
+      '<div class="row-main"><div class="row-title">Предполетный чек-лист</div>' +
+      '<div class="row-sub" id="check-sub">' + checklistSummary() + '</div></div>' +
+      ICON_CHEV + '</div></div>';
+    html += '<p class="hint">Прогресс сохраняется на этом устройстве.</p>';
+    html += '<button class="btn ghost" data-act="reset-progress">Сбросить прогресс</button>';
+  }
+  app.innerHTML = html;
+  animateRing();
+  if(anim) app.classList.add('anim');
+  setTimeout(function(){ app.classList.remove('anim'); }, 320);
+  markTab('kb');
+}
+function renderChapterView(){ renderKB(false); }
+
+/* ---------- рендер: тесты ---------- */
+function renderTests(anim){
+  var html = '';
+  if(testsView === 'train-select'){
+    html += '<button class="backlink" data-act="tests-home">' + ICON_BACK + ' Назад</button>';
+    html += '<h1 class="big-title">Тренировка</h1><div class="sub">Выберите главу</div>';
+    html += CHAPTERS.filter(function(c){ return qIdxByChapter(c.id).length; })
+      .map(function(c){ return chapterRow(c, 'start-train'); }).join('');
+  } else {
+    html += '<h1 class="big-title">Тесты</h1>';
+    html += '<div class="sub">Проверьте свои знания по БПЛА</div>';
+    html += '<button class="big-btn blue" data-act="train-select">' +
+      '<span class="bt">Тренировка</span>' +
+      '<span class="bs">Вопросы по выбранной главе, по порядку. После каждого ответа — верное решение и пояснение.</span></button>';
+    html += '<button class="big-btn gray" data-act="start-exam">' +
+      '<span class="bt">Экзамен</span>' +
+      '<span class="bs">20 случайных вопросов из всех глав · 20 минут · без подсказок и пояснений.</span></button>';
+    if(progress.exams.best !== null){
+      html += '<div class="card pad" style="margin-top:16px">' +
+        '<div class="statline"><span>Лучший результат экзамена</span><b>' + progress.exams.best + '%</b></div>' +
+        '<div class="statline" style="margin-bottom:0"><span>Попыток</span><b>' + progress.exams.count + '</b></div></div>';
+    }
+  }
+  app.innerHTML = html;
+  if(anim) app.classList.add('anim');
+  setTimeout(function(){ app.classList.remove('anim'); }, 320);
+  markTab('tests');
+}
+
+/* ---------- рендер: прохождение теста ---------- */
+function questionView(){
+  var q = QUESTIONS[test.ids[test.idx]];
+  var total = test.ids.length;
+  var i = test.idx;
+  var isTrain = test.mode === 'train';
+  var picked = test.answers[i];
+  var answered = isTrain && picked !== null;
+
+  var correctSoFar = 0, answeredCnt = 0;
+  test.ids.forEach(function(id,k){
+    if(test.answers[k] !== null){
+      answeredCnt++;
+      if(test.answers[k] === QUESTIONS[id].c) correctSoFar++;
+    }
+  });
+
+  var chName = isTrain ? esc(CHAPTERS.filter(function(c){ return c.id === test.chapterId; })[0].title) : 'Экзамен';
+  var head = '<div class="card pad" style="margin-bottom:14px"><div class="qmeta">' +
+    '<span>' + chName + ' · ' + (i + 1) + '/' + total + '</span>' +
+    (test.mode === 'exam'
+      ? '<span id="timer" class="timer">' + fmtTime(test.endAt - Date.now()) + '</span>'
+      : '<span>Верно: <b>' + correctSoFar + '</b> из ' + answeredCnt + '</span>') +
+    '</div>' +
+    '<div class="progressbar"><i style="width:' +
+      Math.round((i + (answered ? 1 : 0)) / total * 100) + '%"></i></div>' +
+    '<div class="qtext">' + esc(q.q) + '</div></div>';
+
+  var opts = '';
+  for(var oi = 0; oi < q.o.length; oi++){
+    var cls = 'opt';
+    if(isTrain && answered){
+      if(oi === q.c) cls += ' correct';
+      else if(oi === picked) cls += ' wrong';
+    } else if(!isTrain && picked === oi){
+      cls += ' sel';
+    }
+    opts += '<button type="button" class="' + cls + '" data-act="answer" data-i="' + oi + '"' +
+      (isTrain && answered ? ' disabled' : '') +
+      '><span class="ltr">' + LETTERS[oi] + '</span>' + esc(q.o[oi]) + '</button>';
+  }
+
+  var explain = '';
+  if(isTrain && answered){
+    var good = picked === q.c;
+    explain = '<div class="explain ' + (good ? 'good' : 'bad') + '">' +
+      '<span class="tag">' + (good ? 'Верно' : 'Ошибка') + '</span>' + esc(q.e) + '</div>';
+  }
+
+  var nav = '<div class="navrow">';
+  if(!isTrain && i > 0) nav += '<button type="button" class="btn ghost" data-act="prev">Назад</button>';
+  if(isTrain && !answered){ /* жду ответа */ }
+  else if(!isTrain && i < total - 1) nav += '<button type="button" class="btn" data-act="next">Далее</button>';
+  else if(!isTrain && i === total - 1) nav += '<button type="button" class="btn" data-act="finish">Завершить экзамен</button>';
+  if(isTrain && answered){
+    nav += i < total - 1
+      ? '<button type="button" class="btn" data-act="next">Следующий вопрос</button>'
+      : '<button type="button" class="btn" data-act="finish">К результату</button>';
+  }
+  nav += '</div>';
+
+  return head + '<div class="card pad">' + opts + explain + nav + '</div>' +
+    '<button type="button" class="btn ghost" style="margin-top:12px" data-act="exit-test">Прервать</button>';
+}
+
+function resultView(){
+  var isTrain = test.mode === 'train';
+  var pct = test.pct;
+  var title = isTrain
+    ? 'Тренировка · ' + esc(CHAPTERS.filter(function(c){ return c.id === test.chapterId; })[0].title)
+    : 'Экзамен завершён';
+  if(test.finishedAt === 'time') title += ' · время вышло';
+  return '<button class="backlink" data-act="tests-home">' + ICON_BACK + ' Тесты</button>' +
+    '<div class="card pad"><div class="bigres"><div class="num ' + resClass(pct) + '">' + pct + '%</div>' +
+    '<div class="cap">' + verdict(pct) + '</div>' +
+    '<div class="det">Правильных ответов: ' + test.score + ' из ' + test.total + '</div></div>' +
+    '<div class="hr"></div>' +
+    '<div class="navrow"><button type="button" class="btn" data-act="retry">Пройти ещё раз</button></div>' +
+    '<div class="navrow"><button type="button" class="btn ghost" data-act="tests-home">К тестам</button>' +
+    '<button type="button" class="btn ghost" data-act="kb-go">К базе знаний</button></div></div>';
+}
+
+function renderTest(anim){
+  app.innerHTML = test.done ? resultView() : questionView();
+  if(anim) app.classList.add('anim');
+  setTimeout(function(){ app.classList.remove('anim'); }, 320);
+  markTab('tests');
+  if(test && test.mode === 'exam' && !test.done && !timerId){
+    timerId = setInterval(tickTimer, 1000);
+  }
+}
+
+/* ---------- рендер: справочник ---------- */
+function gItem(x){
+  var g = x.g;
+  return '<div class="card gitem">' +
+    '<button type="button" class="ghead" data-act="toggle-term">' +
+      '<span>' + esc(g.term) + '</span>' + ICON_CHEV +
+    '</button>' +
+    '<div class="gbody"><div class="gbody-in"><p class="gdef">' + esc(g.definition) + '</p></div></div>' +
+  '</div>';
+}
+function renderGList(){
+  var listEl = document.getElementById('glist');
+  if(!listEl) return;
+  var q = dictQuery.trim().toLowerCase();
+  var html = '';
+  if(q){
+    var hits = GLOSSARY.map(function(g,i){ return { g:g, i:i }; }).filter(function(x){
+      return (x.g.term + ' ' + x.g.definition).toLowerCase().indexOf(q) !== -1;
+    });
+    document.getElementById('gcount').textContent =
+      hits.length ? 'Найдено: ' + hits.length : '';
+    html = hits.length ? hits.map(gItem).join('') : '<div class="empty">Ничего не найдено</div>';
+  } else {
+    document.getElementById('gcount').textContent = 'Терминов: ' + GLOSSARY.length;
+    var lastSec = null;
+    GLOSSARY.forEach(function(g,i){
+      if(g.sec !== lastSec){ html += '<div class="gsec">' + esc(g.sec) + '</div>'; lastSec = g.sec; }
+      html += gItem({ g:g, i:i });
+    });
+  }
+  listEl.innerHTML = html;
+}
+function renderDict(anim){
+  app.innerHTML =
+    '<h1 class="big-title">Справочник</h1>' +
+    '<div class="sub">Технический словарь оператора БПЛА</div>' +
+    '<div class="search">' + ICON_SEARCH +
+      '<input id="gsearch" type="search" placeholder="Поиск термина…" autocomplete="off">' +
+    '</div>' +
+    '<div class="countline" id="gcount"></div>' +
+    '<div id="glist"></div>';
+  if(anim) app.classList.add('anim');
+  setTimeout(function(){ app.classList.remove('anim'); }, 320);
+  markTab('dict');
+  renderGList();
+  document.getElementById('gsearch').addEventListener('input', function(e){
+    dictQuery = e.target.value;
+    renderGList();
+  });
+}
+
+/* ---------- чек-лист предполетной подготовки ---------- */
+var CHECK_KEY = 'koval_checklist_v1';
+var CHECK_ITEMS = [
+  'Осмотр пропеллеров: сколы, трещины, надёжная посадка на моторы',
+  'Проверка заряда и состояния АКБ, балансировка ячеек',
+  'Проверка стиков и триммеров на пульте управления',
+  'Проверка GPS: количество спутников, точка возврата',
+  'Осмотр рамы: люфты, трещины, затяжка винтов и стяжек',
+  'Проверка видеолинка: очки/монитор, канал VTX, качество сигнала',
+  'Проверка антенн: крепление, ориентация, отсутствие повреждений',
+  'Проверка зуммера и привязки пульта к дрону'
+];
+function loadChecklist(){
+  try{
+    var v = JSON.parse(localStorage.getItem(CHECK_KEY));
+    if(Array.isArray(v) && v.length === CHECK_ITEMS.length) return v.map(function(x){ return !!x; });
+  }catch(e){}
+  return CHECK_ITEMS.map(function(){ return false; });
+}
+function saveChecklist(v){ localStorage.setItem(CHECK_KEY, JSON.stringify(v)); }
+function checklistSummary(){
+  var st = loadChecklist();
+  var done = st.filter(Boolean).length;
+  return done === st.length ? 'Все пункты выполнены' : 'Выполнено: ' + done + ' из ' + st.length;
+}
+function checklistView(){
+  var st = loadChecklist();
+  var done = st.filter(Boolean).length;
+  var html = '<button class="backlink" data-act="kb-home">' + ICON_BACK + ' База знаний</button>';
+  html += '<h1 class="big-title">Чек-лист</h1>';
+  html += '<div class="sub" id="check-count">' + (done === st.length ? 'Все пункты выполнены' : 'Готово: ' + done + ' из ' + st.length) + '</div>';
+  html += st.map(function(v,i){
+    return '<div class="card gitem"><button type="button" class="check-row' + (v ? ' done' : '') + '" data-act="toggle-check" data-i="' + i + '">' +
+      '<span class="ckbox"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>' +
+      '<span class="cktext">' + esc(CHECK_ITEMS[i]) + '</span></button></div>';
+  }).join('');
+  html += '<button class="btn ghost" data-act="reset-checklist" style="margin-top:16px">Сбросить галочки</button>';
+  return html;
+}
+function toggleCheck(el){
+  var i = +el.dataset.i;
+  var st = loadChecklist();
+  st[i] = !st[i];
+  saveChecklist(st);
+  el.classList.toggle('done', st[i]);
+  var done = st.filter(Boolean).length;
+  var cc = document.getElementById('check-count');
+  if(cc) cc.textContent = done === st.length ? 'Все пункты выполнены' : 'Готово: ' + done + ' из ' + st.length;
+  updateCheckSub();
+}
+function updateCheckSub(){
+  var el = document.getElementById('check-sub');
+  if(el) el.textContent = checklistSummary();
+}
+
+/* ---------- интерактивные термины в тексте глав ---------- */
+var TERM_KEYS = [];
+(function buildTermKeys(){
+  GLOSSARY.forEach(function(g, gi){
+    var t = g.term;
+    var keys = [];
+    var hasQuotes = /[\u00ab][^\u00bb]+[\u00bb]/.test(t);
+    if(!hasQuotes){
+      var mains = t.replace(/\(.*?\)/g, ' ').trim().replace(/\s+/g, ' ');
+      if(mains.indexOf(' / ') !== -1){
+        mains.split(' / ').forEach(function(part){
+          part = part.trim();
+          if(part.length > 1) keys.push(part);
+        });
+      } else if(mains.length > 1){
+        keys.push(mains);
+      }
+    }
+    var pm = t.match(/\(([^)]+)\)/);
+    if(pm){
+      pm[1].split(',').forEach(function(a){
+        a = a.trim().replace(/[\u00ab\u00bb]/g, '');
+        if(a.length > 1) keys.push(a);
+      });
+    }
+    var qm = t.match(/[\u00ab]([^\u00bb]+)[\u00bb]/g);
+    if(qm) qm.forEach(function(s){
+      var inner = s.slice(1, -1).trim();
+      if(inner.length > 1) keys.push(inner);
+      var first = inner.split(' ')[0];
+      if(first.length > 2) keys.push(first);
+    });
+    var seen = {};
+    keys.forEach(function(k){
+      var kl = k.toLowerCase();
+      if(!seen[kl]){ seen[kl] = true; TERM_KEYS.push({ k: k, gi: gi }); }
+    });
+  });
+  TERM_KEYS.sort(function(a, b){ return b.k.length - a.k.length; });
+})();
+
+function linkTerms(seg){
+  if(!seg) return seg;
+  var out = '', i = 0, n = seg.length;
+  var lower = seg.toLowerCase();
+  var reWord = /[A-Za-zА-Яа-яЁё0-9]/;
+  while(i < n){
+    var hit = null;
+    for(var k = 0; k < TERM_KEYS.length; k++){
+      var key = TERM_KEYS[k].k;
+      if(lower.indexOf(key.toLowerCase(), i) === i){
+        var end = i + key.length;
+        var prevOk = i === 0 || !reWord.test(seg[i - 1]);
+        var nextOk = end === n || !reWord.test(seg[end]);
+        if(prevOk && nextOk){ hit = TERM_KEYS[k]; break; }
+      }
+    }
+    if(hit){
+      out += '<span class="dict-term" data-act="show-term" data-gi="' + hit.gi + '">' + esc(seg.slice(i, i + hit.k.length)) + '</span>';
+      i += hit.k.length;
+    } else {
+      out += esc(seg[i]);
+      i++;
+    }
+  }
+  return out;
+}
+function decorateContent(c){
+  return c.split(/(<[^>]+>)/).map(function(seg, idx){
+    return idx % 2 === 0 ? linkTerms(seg) : seg;
+  }).join('');
+}
+
+/* ---------- bottom sheet словаря ---------- */
+var sheetOpenNow = false;
+function showTerm(gi){
+  var g = GLOSSARY[gi];
+  if(!g) return;
+  document.getElementById('sheet-title').textContent = g.term;
+  document.getElementById('sheet-def').textContent = g.definition;
+  document.getElementById('sheet').classList.add('open');
+  document.getElementById('sheet-backdrop').classList.add('open');
+  sheetOpenNow = true;
+}
+function closeSheet(){
+  if(!sheetOpenNow) return;
+  document.getElementById('sheet').classList.remove('open');
+  document.getElementById('sheet-backdrop').classList.remove('open');
+  sheetOpenNow = false;
+}
+
+/* ---------- кольцо прогресса курса ---------- */
+function courseProgress(){
+  var total = 0, done = 0;
+  CHAPTERS.forEach(function(c){
+    var qn = qIdxByChapter(c.id).length;
+    if(qn){
+      total += qn;
+      var p = progress.chapters[c.id];
+      if(p) done += Math.round(qn * Math.min(100, p.pct) / 100);
+    }
+  });
+  return total ? Math.round(done * 100 / total) : 0;
+}
+function progressRingCard(){
+  var pct = courseProgress();
+  var R = 52, C = (2 * Math.PI * R).toFixed(1);
+  var off = (C * (1 - pct / 100)).toFixed(1);
+  var col = pct >= 100 ? 'var(--ok)' : 'var(--accent)';
+  var closed = 0;
+  CHAPTERS.forEach(function(c){
+    var p = progress.chapters[c.id];
+    if(p && p.pct === 100) closed++;
+  });
+  var ex = (progress.exams && progress.exams.best !== null && progress.exams.best !== undefined)
+    ? progress.exams.best + '%' : '—';
+  return '<div class="card ring-card" style="margin-bottom:16px">' +
+    '<div class="ring-wrap"><svg width="118" height="118" viewBox="0 0 118 118">' +
+    '<circle class="ring-track" cx="59" cy="59" r="52" stroke-width="9" fill="none"/>' +
+    '<circle class="ring-val" id="ring-val" cx="59" cy="59" r="52" stroke-width="9" fill="none" stroke-linecap="round" stroke="' + col + '" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-off="' + off + '" transform="rotate(-90 59 59)"/></svg>' +
+    '<div class="ring-center"><div class="ring-pct">' + pct + '%</div><div class="ring-label">Курс пройден</div></div></div>' +
+    '<div class="ring-side">' +
+    '<div class="ring-stat"><div class="ring-stat-v">' + closed + ' / ' + CHAPTERS.length + '</div><div class="ring-stat-l">глав на 100%</div></div>' +
+    '<div class="ring-stat"><div class="ring-stat-v">' + ex + '</div><div class="ring-stat-l">лучший экзамен</div></div>' +
+    '</div></div>';
+}
+function animateRing(){
+  var el = document.getElementById('ring-val');
+  if(!el) return;
+  setTimeout(function(){ el.style.strokeDashoffset = el.dataset.off; }, 80);
+}
+
+function markTab(t){
+  ['kb','tests','dict'].forEach(function(x){
+    document.getElementById('tab-' + x).classList.toggle('active', x === t);
+  });
+}
+
+render(true);
+updateFsBtn();
+</script>
+</body>
+</html>
